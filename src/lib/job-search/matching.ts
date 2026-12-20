@@ -1,0 +1,73 @@
+import type { SearchProfile, Vacancy } from "./workspace";
+type Result = "Match" | "Review" | "Exclude";
+type Reason = { rule: string; evidence: string; result: Result | "Neutral" };
+function contains(value: string, term: string) {
+  const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(
+    "(?<![\\p{L}\\p{N}])" + escaped + "(?![\\p{L}\\p{N}])",
+    "iu",
+  ).test(value);
+}
+export function matchVacancy(p: SearchProfile, v: Vacancy) {
+  const reasons: Reason[] = [];
+  function compare(rule: string, value: string | undefined, passes: boolean) {
+    reasons.push({
+      rule,
+      evidence: value ?? "Unknown",
+      result: value ? (passes ? "Match" : "Exclude") : "Review",
+    });
+  }
+  compare(
+    "Role",
+    v.title,
+    p.roles.some((role) => contains(v.title ?? "", role)),
+  );
+  if (p.region)
+    compare(
+      "Region",
+      v.region,
+      p.region.toLowerCase() === v.region?.toLowerCase(),
+    );
+  if (p.modes.length)
+    compare("Work mode", v.mode, !!v.mode && p.modes.includes(v.mode));
+  const min = p.minimumPay;
+  if (min) {
+    const pay = v.pay;
+    const comparable =
+      pay?.currency === min.currency && pay.period === min.period;
+    reasons.push({
+      rule: `Minimum ${min.amount} ${min.currency}/${min.period}`,
+      evidence: pay ? `${pay.amount} ${pay.currency}/${pay.period}` : "Unknown",
+      result: !comparable
+        ? "Review"
+        : pay.amount < min.amount
+          ? "Exclude"
+          : "Match",
+    });
+  }
+  for (const [label, terms] of [
+    ["Required", p.required],
+    ["Preferred", p.preferred],
+  ] as const) {
+    for (const term of terms) {
+      const evidence = [v.title, ...(v.description ?? "").split("\n")].find(
+        (line) => line && contains(line, term),
+      );
+      reasons.push({
+        rule: label + " " + term,
+        evidence: evidence ?? "No evidence",
+        result: evidence
+          ? "Match"
+          : label === "Preferred"
+            ? "Neutral"
+            : "Review",
+      });
+    }
+  }
+  const result: Result = reasons.some((r) => r.result === "Exclude")
+    ? "Exclude"
+    : reasons.some((r) => r.result === "Review")
+      ? "Review"
+      : "Match";
+  return { result, reasons };
+}

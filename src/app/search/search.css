@@ -1,0 +1,47 @@
+.job-search {
+  color-scheme: dark;
+  overflow-wrap: anywhere;
+}
+.job-search :is(nav a, button, .action) {
+  display: inline-block;
+  padding: 0.65rem 1rem;
+  border-radius: 0.7rem;
+  background: #1e293b;
+  cursor: pointer;
+  font-weight: 500;
+}
+.job-search :is([aria-current], button[type="submit"], .action) {
+  background: #99f6e4;
+  color: #042f2e;
+}
+.job-search :is(a, button):hover {
+  filter: brightness(1.2);
+}
+.job-search :is(input:not([type="checkbox"]), textarea, select) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  background: #111c30;
+  border: 1px solid #475569;
+  border-radius: 0.6rem;
+  padding: 0.7rem;
+  margin-top: 0.35rem;
+}
+.job-search :focus-visible {
+  outline: 2px solid #5eead4;
+  outline-offset: 3px;
+}
+.job-search form,
+.job-search article {
+  display: grid;
+  gap: 1rem;
+}
+.job-search article {
+  padding: 1.25rem;
+  border: 1px solid #334155;
+  border-radius: 1rem;
+  margin-bottom: 1rem;
+}
+.job-search label {
+  min-width: 0;
+}

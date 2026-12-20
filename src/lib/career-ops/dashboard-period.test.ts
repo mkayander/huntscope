@@ -40,14 +40,14 @@ describe("matchesDashboardPeriod", () => {
       matchesDashboardPeriod(
         createApplication("2026-01-10"),
         { kind: "weeks", weeks: 12 },
-        new Date("2026-02-15"),
+        new Date(2026, 1, 15),
       ),
     ).toBe(true);
     expect(
       matchesDashboardPeriod(
         createApplication("2025-01-01"),
         { kind: "weeks", weeks: 12 },
-        new Date("2026-02-15"),
+        new Date(2026, 1, 15),
       ),
     ).toBe(false);
   });
@@ -57,14 +57,14 @@ describe("matchesDashboardPeriod", () => {
       matchesDashboardPeriod(
         createApplication("2026-02-13"),
         { kind: "days", days: 4 },
-        new Date("2026-02-15"),
+        new Date(2026, 1, 15),
       ),
     ).toBe(true);
     expect(
       matchesDashboardPeriod(
         createApplication("2026-02-10"),
         { kind: "days", days: 4 },
-        new Date("2026-02-15"),
+        new Date(2026, 1, 15),
       ),
     ).toBe(false);
   });
@@ -137,7 +137,7 @@ describe("getActivityHeatmapWindow", () => {
     expect(
       getActivityHeatmapWindow(
         { kind: "days", days: 4 },
-        new Date("2026-02-15"),
+        new Date(2026, 1, 15),
       ),
     ).toEqual({
       startDateKey: "2026-02-08",
@@ -153,7 +153,7 @@ describe("getActivityHeatmapWindow", () => {
           start: "2026-02-03",
           end: "2026-02-10",
         },
-        new Date("2026-02-15"),
+        new Date(2026, 1, 15),
       ),
     ).toEqual({
       startDateKey: "2026-02-01",
@@ -225,7 +225,7 @@ describe("getDashboardPeriodStartKey", () => {
     expect(
       getDashboardPeriodStartKey(
         { kind: "weeks", weeks: 12 },
-        new Date("2026-02-15"),
+        new Date(2026, 1, 15),
       ),
     ).toBe("2025-11-23");
   });

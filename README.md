@@ -1,6 +1,10 @@
 # Huntscope
 
+[Standalone search guide](./docs/STANDALONE.md) · Start with a profile and import jobs from text, links or CSV without signing in.
+
 A career-ops dashboard for visualizing repository data. Connect a GitHub repository via the GitHub App, or open a local folder in the browser to explore career-ops data without signing in.
+
+See the [proposed development strategy (RU)](./docs/STRATEGY.ru.md) for the path to standalone job-search automation.
 
 ## Features
 

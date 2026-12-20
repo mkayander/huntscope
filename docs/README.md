@@ -2,6 +2,8 @@
 
 Strategic and competitive documentation for Huntscope.
 
+[Development strategy (RU)](./STRATEGY.ru.md) proposes the next product direction. The v1.0 positioning and v1.1 gap analysis below are historical baselines.
+
 | Document                                                     | Description                                                     |
 | ------------------------------------------------------------ | --------------------------------------------------------------- |
 | [Data compatibility](./DATA_COMPATIBILITY.md)                | Supported layouts, columns, locales, and local write guarantees |
