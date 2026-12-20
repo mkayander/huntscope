@@ -1,3 +1,10 @@
+# [1.1.0](https://github.com/mkayander/huntscope/compare/v1.0.0...v1.1.0) (2026-12-20)
+
+
+### Features
+
+* add standalone job search with local matching and follow-ups ([#38](https://github.com/mkayander/huntscope/issues/38)) ([1e0d5e7](https://github.com/mkayander/huntscope/commit/1e0d5e7fc3bfa9a0309af0aa56cffb93919fc30a))
+
 # 1.0.0 (2026-09-06)
 
 
