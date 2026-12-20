@@ -1,5 +1,7 @@
 # Huntscope — Product Positioning
 
+> Historical v1.0 positioning. See [current data and write support](./DATA_COMPATIBILITY.md) and the [proposed development strategy (RU)](./STRATEGY.ru.md).
+
 **Version:** 1.0.0  
 **Last updated:** September 2026  
 **Audience:** career-ops users, contributors, and potential adopters evaluating Huntscope vs alternatives.
