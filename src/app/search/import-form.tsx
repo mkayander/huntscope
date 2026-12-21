@@ -12,7 +12,20 @@ export function ImportForm() {
 }
 function Editor() {
   const query = useSearchParams();
-  const editId = query.get("edit");
+  const { w } = useWorkspace();
+  // Provider IDs may include employer names. Only send an opaque snapshot position.
+  const position = query.get("edit");
+  const parts = position?.match(/^(\d+)-(\d+)$/);
+  const editId =
+    parts && Number(parts[1]) === w.revision
+      ? (w.vacancies[Number(parts[2])]?.id ?? null)
+      : null;
+  if (position !== null && !editId)
+    return (
+      <p role="alert">
+        This edit link has expired. Open the vacancy again from Review.
+      </p>
+    );
   return <VacancyForm key={JSON.stringify(editId)} editId={editId} />;
 }
 function VacancyForm({ editId }: { editId: string | null }) {

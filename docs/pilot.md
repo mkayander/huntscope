@@ -49,3 +49,11 @@ Open [the scorecard](pilot-scorecard.html) locally in a separate window. Read th
 Copy [the blank header](pilot-template.csv) to a private CSV outside the repository. Enter one anonymous row per participant, combining both weeks. Use active, hired, withdrew or unknown for weekly status at the start of each week. Enter weekly sourced decisions, total posts seen, repeats, excluded postings checked and missed opportunities as counts. Use zero counts for inactive rows. Enter paired seconds for comparable 20-post sets or leave both times empty.
 
 Run `python scripts/pilot-report.py < private.csv` from the repository root. Share only aggregate output. Check pair count and attrition before interpreting the median. Numeric targets alone cannot authorize expansion. Review each missed opportunity and record which follow-up features participants requested. See the [scheduled collection decision](SCHEDULED_COLLECTION.md).
+
+## Evidence handoff
+
+For #30 and #31, use **Download aggregate report** after entering ten outcomes and all source counts in the scorecard. The browser file contains totals only. Record zero for a source only when nobody named it. Add common failure steps, the two broad professions and any missing sources separately. Keep the two cohorts anonymous.
+
+For #33 and #37, count decisions on distinct postings. Include all reviewed postings in the weekly posts total, even repeats and excluded samples. A zero denominator yields a null rate. The report now leaves the numeric result pending if fewer than ten participants continued or any continuing participant lacks paired times. This conservative reporting rule avoids a success judgment from one timing pair. The available median is still shown. Inspect missed matches and the sources people actually used before drawing conclusions.
+
+Share only the two aggregate reports and anonymized observations. Keep the working CSV outside Git. Run `python scripts/test_pilot_report.py` and `python scripts/check-scorecard.py` to validate the calculators with synthetic cases.

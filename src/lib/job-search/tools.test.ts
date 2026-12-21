@@ -73,3 +73,28 @@ it("matches multilingual remote jobs and detects provider overlaps without mergi
   ).toBe("possible");
   expect(previewBatch([v], [v])[0]?.kind).toBe("duplicate");
 });
+it("asks for review when a European feed gives a city instead of a country", () => {
+  const profile = {
+    id: "p",
+    roles: ["Engineer"],
+    region: "Germany",
+    required: [],
+    preferred: [],
+    modes: [],
+  };
+  const v = {
+    id: "v",
+    source: "arbeitnow",
+    title: "Engineer",
+    region: "Berlin",
+    discoveredAt: at.toISOString(),
+    updatedAt: at.toISOString(),
+  };
+  expect(matchVacancy(profile, v).result).toBe("Review");
+  expect(matchVacancy({ ...profile, region: "Berlin" }, v).result).toBe(
+    "Match",
+  );
+  expect(matchVacancy({ ...profile, roles: ["Accountant"] }, v).result).toBe(
+    "Exclude",
+  );
+});

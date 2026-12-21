@@ -53,6 +53,11 @@
     aggregate report.
   </p>
   <div id="sources"></div>
+  <p>
+    Enter a count for each source, including zero. The download contains totals
+    only. Keep it private until you review the report.
+  </p>
+  <button id="export" disabled>Download aggregate report</button>
   <script>
     const form = document.querySelector("form");
     for (let i = 0; i < 10; i++) {
@@ -73,13 +78,17 @@
       label.textContent = name;
       const field = document.createElement("input");
       field.type = "number";
+      field.required = true;
       field.min = 0;
       field.max = 10;
       field.autocomplete = "off";
       label.append(field);
       document.querySelector("#sources").append(label);
     }
+    const download = document.querySelector("#export");
+    const counts = document.querySelectorAll("#sources input");
     function update() {
+      const outcomes = { assisted: 0, incomplete: 0, late: 0 };
       let total = 0,
         passed = 0;
       for (const row of form.querySelectorAll("fieldset")) {
@@ -87,11 +96,43 @@
           choice = row.querySelector("select");
         if (!input.validity.valid || !choice.value) continue;
         total++;
+        if (choice.selectedIndex === 2) outcomes.assisted++;
+        if (choice.selectedIndex === 3) outcomes.incomplete++;
+        if (choice.selectedIndex === 1 && input.valueAsNumber > 300)
+          outcomes.late++;
         if (input.valueAsNumber <= 300 && choice.selectedIndex === 1) passed++;
       }
       document.querySelector("output").textContent =
         `${total}/10 recorded · ${passed} successful · ${total < 10 ? "Pending" : passed >= 8 ? "Threshold met" : "Review onboarding"}`;
+      download.disabled =
+        total !== 10 || ![...counts].every((c) => c.validity.valid);
+      return {
+        total,
+        passed,
+        ...outcomes,
+        thresholdMet: total === 10 && passed >= 8,
+        sourceCounts: Object.fromEntries(
+          [...counts].map((c) => [
+            c.parentElement.textContent,
+            c.valueAsNumber,
+          ]),
+        ),
+      };
     }
+    download.onclick = () => {
+      const report = update();
+      if (download.disabled) return;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(
+        new Blob([JSON.stringify(report, null, 2)], {
+          type: "application/json",
+        }),
+      );
+      a.download = "huntscope-pilot-totals.json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+    document.querySelector("#sources").oninput = update;
     form.oninput = update;
     update();
   </script>
