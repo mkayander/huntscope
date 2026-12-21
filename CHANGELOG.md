@@ -1,3 +1,10 @@
+# [1.4.0](https://github.com/mkayander/huntscope/compare/v1.3.1...v1.4.0) (2026-12-21)
+
+
+### Features
+
+* unify job discovery and track applications across search profiles ([#43](https://github.com/mkayander/huntscope/issues/43)) ([2a0c029](https://github.com/mkayander/huntscope/commit/2a0c029fda5a6d9487545cabdd913ad1ad392a89))
+
 ## [1.3.1](https://github.com/mkayander/huntscope/compare/v1.3.0...v1.3.1) (2026-12-21)
 
 
