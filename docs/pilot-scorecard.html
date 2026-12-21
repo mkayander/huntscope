@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Huntscope · First-use pilot</title>
+  <style>
+    body {
+      max-width: 48rem;
+      margin: auto;
+      padding: 1rem;
+      font: 1rem/1.5 system-ui;
+      color: #17233a;
+      background: #f4f7fa;
+    }
+    fieldset {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      border: 1px solid #ccd5da;
+      background: white;
+      margin: 1rem 0;
+      border-radius: 0.6rem;
+    }
+    input,
+    select {
+      display: block;
+      font: inherit;
+      width: 100%;
+      max-width: 12rem;
+      padding: 0.4rem;
+      box-sizing: border-box;
+    }
+    output {
+      display: block;
+      position: sticky;
+      top: 0;
+      background: #103d42;
+      color: white;
+      padding: 1rem;
+    }
+  </style>
+  <h1>First-use pilot</h1>
+  <p>
+    Five seekers per profession. Include one profession outside IT. Enter
+    rounded-up seconds and the outcome at five minutes. No names or links. Data
+    stays in memory.
+  </p>
+  <output aria-live="polite"></output>
+  <form autocomplete="off"></form>
+  <h2>Source demand</h2>
+  <p>
+    Count each participant once per source. Record other sources in the
+    aggregate report.
+  </p>
+  <div id="sources"></div>
+  <script>
+    const form = document.querySelector("form");
+    for (let i = 0; i < 10; i++) {
+      const row = document.createElement("fieldset");
+      row.innerHTML = `<legend>Group ${i < 5 ? "A" : "B"} · Session ${(i % 5) + 1}</legend>
+ <label>Seconds<input type="number" min="1" required></label>
+ <label>Outcome<select required><option value="">Pending</option><option>Unaided decision</option><option>Assisted</option><option>Incomplete</option></select></label>`;
+      form.append(row);
+    }
+    for (const name of [
+      "Arbeitnow",
+      "Remotive",
+      "Greenhouse",
+      "Lever",
+      "Adzuna",
+    ]) {
+      const label = document.createElement("label");
+      label.textContent = name;
+      const field = document.createElement("input");
+      field.type = "number";
+      field.min = 0;
+      field.max = 10;
+      field.autocomplete = "off";
+      label.append(field);
+      document.querySelector("#sources").append(label);
+    }
+    function update() {
+      let total = 0,
+        passed = 0;
+      for (const row of form.querySelectorAll("fieldset")) {
+        const input = row.querySelector("input"),
+          choice = row.querySelector("select");
+        if (!input.validity.valid || !choice.value) continue;
+        total++;
+        if (input.valueAsNumber <= 300 && choice.selectedIndex === 1) passed++;
+      }
+      document.querySelector("output").textContent =
+        `${total}/10 recorded · ${passed} successful · ${total < 10 ? "Pending" : passed >= 8 ? "Threshold met" : "Review onboarding"}`;
+    }
+    form.oninput = update;
+    update();
+  </script>
+</html>

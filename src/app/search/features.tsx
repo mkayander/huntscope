@@ -1,3 +1,4 @@
+import { Discover } from "./discover";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useWorkspace } from "./shell";
@@ -8,6 +9,7 @@ import { ImportForm } from "./import-form";
 
 export const features = [
   { slug: "profile", name: "Profile", View: Profile },
+  { slug: "discover", name: "Discover", View: Discover },
   { slug: "import", name: "Add vacancy", View: ImportForm },
   { slug: "csv", name: "CSV import", View: CsvImport },
   { slug: "review", name: "Review", View: Review },

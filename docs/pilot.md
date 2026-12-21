@@ -35,3 +35,11 @@ Each week randomly review up to five excluded jobs per person together. Count jo
 | Median time saved                        |        |                        |
 | Repeats and missed opportunities         |        |                        |
 | Release decision and next fix            |        |                        |
+
+## First-use kit
+
+Invitation draft for volunteers
+
+> Are you currently looking for work? We’re testing a job-search tool in a short session. Bring one unfamiliar public posting. You’ll use your own device, and we’ll ask which job sites you use. Participation is voluntary. We record anonymous counts and timing only. You can stop at any point.
+
+Open [the scorecard](pilot-scorecard.html) locally in a separate window. Read the prompt above after consent. Enter whole elapsed seconds rounded up. Mark assistance or failure even if the participant eventually finishes. Count each source once per seeker, including sources outside the shortlist. Copy only aggregate results into the report before closing. The scorecard retains nothing after reload.

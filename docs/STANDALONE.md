@@ -38,3 +38,11 @@ python scripts/check-vacancy-preview.py
 ```
 
 The first script uses disposable desktop and Pixel 5 browser contexts and synthetic data. It checks the main workflow and looks for a test marker in request URLs and bodies. The second reproduces the edit-to-add transition at desktop and narrow widths. Physical devices, signed-in GitHub access and the participant pilot require separate checks.
+
+## Discover European vacancies
+
+Save your profile, open **Discover**, and choose **Enable Arbeitnow** for personal non-commercial use. Review the [source conditions](SOURCES.md). Each new workspace visit checks the latest page subject to cooldown. Use **Refresh now** to check manually. **Pause** stops collection and clears the displayed feed. A paused source stays paused across reloads.
+
+Filter the ranked results and expand **Why this result?** to see matching evidence. **Save link to Review** keeps a bookmark. Add details manually in Review for persistent matching. Results and refresh preferences are outside the JSON backup. A reload during cooldown can leave results empty until the next eligible refresh.
+
+Run `python scripts/check-discovery.py` with the browser setup above for controlled responses. Set `LIVE=1` for one public feed request per browser context.
