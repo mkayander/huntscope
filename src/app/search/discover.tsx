@@ -8,6 +8,7 @@ import {
   useRef,
   useMemo,
 } from "react";
+import { fetchRemote } from "~/lib/job-search/sources/remotive";
 import Link from "next/link";
 import type { Vacancy } from "~/lib/job-search/workspace";
 import { fetchArbeitnow, FeedError } from "~/lib/job-search/sources/arbeitnow";
@@ -19,7 +20,8 @@ import {
 } from "~/lib/job-search/sources/discovery";
 import { useWorkspace } from "./shell";
 
-const key = "huntscope.discovery.arbeitnow.v1";
+const remoteKey = "huntscope.discovery.remotive.v1";
+const localKey = "huntscope.discovery.arbeitnow.v1";
 type State = {
   enabled: boolean;
   ids: string[];
@@ -31,15 +33,21 @@ type State = {
   error?: string;
 };
 const initial: State = { enabled: false, ids: [], next: 0 };
-function read(): State {
+function read(key: string): State {
   const value = localStorage.getItem(key);
   return value ? (JSON.parse(value) as State) : initial;
 }
 export function clearDiscovery() {
-  localStorage.removeItem(key);
+  localStorage.removeItem(localKey);
+  localStorage.removeItem(remoteKey);
 }
-const Context = createContext<ReturnType<typeof useFeed> | null>(null);
-function useFeed() {
+const Context = createContext<{
+  local: ReturnType<typeof useFeed>;
+  remote: ReturnType<typeof useFeed>;
+} | null>(null);
+function useFeed(remote: boolean) {
+  const key = remote ? remoteKey : localKey;
+  const interval = remote ? 21600000 : 60000;
   const { w, base } = useWorkspace();
   const [state, set] = useState(initial);
   const [posts, show] = useState<Vacancy[]>([]);
@@ -66,7 +74,7 @@ function useFeed() {
             tell("Another tab is refreshing. Try again shortly.");
             return;
           }
-          const current = read();
+          const current = read(key);
           if (action === "pause") {
             write({ ...current, enabled: false });
             show([]);
@@ -80,18 +88,20 @@ function useFeed() {
           }
           if (Date.now() < s.next) {
             write(s);
-            tell("Next request after " + new Date(s.next).toLocaleTimeString());
+            tell("Next request after " + new Date(s.next).toLocaleString());
             return;
           }
-          write({ ...s, next: Date.now() + 60000 });
+          write({ ...s, next: Date.now() + interval });
           try {
-            const result = await fetchArbeitnow();
-            if (!active.current || !read().enabled) return;
+            const result = remote
+              ? await fetchRemote()
+              : await fetchArbeitnow();
+            if (!active.current || !read(key).enabled) return;
             const { fresh, repeats, ids } = batch(w, result.vacancies, s.ids);
             write({
               enabled: true,
               last: Date.now(),
-              next: Date.now() + 60000,
+              next: Date.now() + interval,
               fresh,
               repeats,
               ids,
@@ -99,9 +109,13 @@ function useFeed() {
             });
             show(result.vacancies);
           } catch (e) {
-            if (!active.current || !read().enabled) return;
+            if (!active.current || !read(key).enabled) return;
             const error = e instanceof FeedError ? e.kind : "unexpected";
-            write({ ...s, error, next: retryAt(e, Date.now()) });
+            write({
+              ...s,
+              error,
+              next: Math.max(Date.now() + interval, retryAt(e, Date.now())),
+            });
           }
         },
       );
@@ -119,7 +133,7 @@ function useFeed() {
     active.current = true;
     function sync() {
       try {
-        const s = read();
+        const s = read(key);
         set(s);
         if (!s.enabled) show([]);
       } catch {
@@ -136,16 +150,19 @@ function useFeed() {
       active.current = false;
       window.removeEventListener("storage", changed);
     };
-  }, [base, ready]);
+  }, [base, ready, key]);
   return { state, posts, busy, message, refresh };
 }
 export function DiscoveryProvider({ children }: { children: React.ReactNode }) {
-  const value = useFeed();
+  const value = { local: useFeed(false), remote: useFeed(true) };
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 export function Discover() {
   const { w, base, save } = useWorkspace();
-  const feed = useContext(Context)!;
+  const { local, remote } = useContext(Context)!;
+  const [source, pick] = useState("Arbeitnow");
+  const worldwide = source === "Remotive";
+  const feed = worldwide ? remote : local;
   const { state: s, posts, busy, message, refresh } = feed;
   const rows = useMemo(() => ranked(w, posts), [w, posts]);
   const [limit, more] = useState(15);
@@ -168,37 +185,73 @@ export function Discover() {
   return (
     <>
       <article>
-        <h2 className="text-xl">
-          European jobs from{" "}
-          <a
-            className="underline"
-            href="https://www.arbeitnow.com/"
-            target="_blank"
-            rel="noreferrer"
+        <label>
+          Job source
+          <select
+            value={source}
+            onChange={(e) => {
+              pick(e.target.value);
+              choose("All");
+              more(15);
+            }}
           >
-            Arbeitnow ↗
-          </a>
-        </h2>
-        <p>
-          For personal, non-commercial use. Enabling this source loads the
-          latest page when you open your search. Arbeitnow receives your IP
-          address. Matching stays in your browser. Listings disappear when you
-          leave the workspace. Saved links remain in Review.
-        </p>
-        <a
-          className="underline"
-          href="https://www.arbeitnow.com/terms"
-          target="_blank"
-          rel="noreferrer"
-        >
-          Provider terms ↗
-        </a>
+            <option>Arbeitnow</option>
+            <option>Remotive</option>
+          </select>
+        </label>
+        {worldwide ? (
+          <>
+            <h2 className="text-xl">Remote jobs from Remotive</h2>
+            <p>
+              Listings are delayed 24 hours. Enable to load up to 100 jobs on
+              opening, at most once every six hours. Remotive receives your IP
+              address. Only saved links and refresh metadata persist. Switching
+              views does not pause a source.
+            </p>
+            <a
+              href="https://remotive.com/remote-jobs/api"
+              target="_blank"
+              rel="noreferrer"
+              className="underline"
+            >
+              Remotive terms ↗
+            </a>
+          </>
+        ) : (
+          <>
+            <h2 className="text-xl">
+              European jobs from{" "}
+              <a
+                className="underline"
+                href="https://www.arbeitnow.com/"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Arbeitnow ↗
+              </a>
+            </h2>
+            <p>
+              For personal, non-commercial use. Enabling this source loads the
+              latest page when you open your search. Arbeitnow receives your IP
+              address. Matching stays in your browser. Listings disappear when
+              you leave the workspace. Saved links remain in Review.
+            </p>
+            <a
+              className="underline"
+              href="https://www.arbeitnow.com/terms"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Provider terms ↗
+            </a>
+          </>
+        )}
         <div className="flex flex-wrap gap-2">
           <button
             disabled={busy}
             onClick={() => void refresh(s.enabled ? "pause" : "enable")}
           >
-            {s.enabled ? "Pause" : "Enable Arbeitnow"}
+            {s.enabled ? "Pause" : "Enable " + source}
           </button>
           {s.enabled && (
             <button disabled={busy} onClick={() => void refresh("manual")}>
@@ -257,7 +310,7 @@ export function Discover() {
                 target="_blank"
                 rel="noreferrer"
               >
-                {v.title} ↗
+                {source} · {v.title} ↗
               </a>
               <p>
                 {v.company} · {v.region ?? "Location unknown"}

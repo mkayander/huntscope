@@ -1,3 +1,4 @@
+import { Calendar, Draft } from "./application-tools";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useWorkspace } from "./shell";
@@ -38,6 +39,7 @@ function Reminder({ vacancyId, item }: { vacancyId: string; item?: FollowUp }) {
       </label>
       <div className="flex flex-wrap gap-2">
         <button type="submit">{item ? "Reschedule" : "Schedule"}</button>
+        {item && <Calendar item={item} />}
         {item && (
           <button
             type="button"
@@ -96,7 +98,8 @@ export function Review() {
                       rel="noopener noreferrer"
                       className="underline"
                     >
-                      Open original ↗
+                      {v.source === "remotive" ? "Remotive · " : ""}Open
+                      original ↗
                     </a>
                   )}
                   {match?.reasons.map((r, i) => (
@@ -109,6 +112,7 @@ export function Review() {
                   >
                     Edit details →
                   </Link>
+                  <Draft title={v.title} />
                   {d && (
                     <p role="status">
                       {d.action === "save"

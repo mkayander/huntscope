@@ -22,7 +22,17 @@ export function matchVacancy(p: SearchProfile, v: Vacancy) {
     v.title,
     p.roles.some((role) => contains(v.title ?? "", role)),
   );
-  if (p.region)
+  if (
+    p.region &&
+    v.source === "remotive" &&
+    v.region?.toLowerCase() !== p.region.toLowerCase()
+  ) {
+    reasons.push({
+      rule: "Regional eligibility",
+      evidence: v.region ?? "Unknown",
+      result: v.region?.toLowerCase() === "worldwide" ? "Match" : "Review",
+    });
+  } else if (p.region)
     compare(
       "Region",
       v.region,

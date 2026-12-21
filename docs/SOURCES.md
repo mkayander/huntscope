@@ -19,3 +19,13 @@ Discover links to Arbeitnow and original postings. It requests the latest page d
 The [API documentation](https://documenter.getpostman.com/view/18545278/UVJbJdKh) does not establish a guaranteed quota window. Huntscope serializes requests across tabs with Web Locks and spaces them by at least one minute. After HTTP 429 it waits at least one hour, respecting longer Retry-After values when exposed to the browser. Refresh failures keep existing in-session results and saved links.
 
 The [pilot](pilot.md) will measure actual demand and coverage before further providers are selected.
+
+## Remote market trial
+
+The alternative source is [Remotive](https://remotive.com/remote-jobs/api). The first Arbeitnow sample included 12 remote listings out of 300, which motivates a technical coverage trial. Participant demand is still unknown.
+
+[Public API rules](https://github.com/remotive-com/remote-jobs-api) require naming Remotive and linking to each original vacancy. Do not redistribute to other boards or require signup or email to access listings. The public feed is delayed 24 hours. The adapter fetches up to 100 listings, sends no profile fields and enforces a six-hour interval per browser across tabs, including failed attempts. A fresh browser or clearing storage resets that local limit. Reopening before the interval expires may show no in-memory results. Pause each provider individually.
+
+Worldwide jobs accept a regional profile. Other remote region labels that differ from the profile need human review. Job text stays in the source language. Pay text is unstructured and is left unscored. Different pay periods and currencies require review. Interface translation, regional aliases, localized draft wording and structured pay extraction remain gaps. Calendar follow-ups are all-day dates independent of UTC offsets.
+
+Run `python scripts/check-search-tools.py` with the [browser setup](STANDALONE.md). Set LIVE=1 to request Remotive once on desktop. Mobile uses a fixture. The remaining incident and cost decisions for server-side work are in [scheduled collection](SCHEDULED_COLLECTION.md).

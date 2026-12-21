@@ -46,3 +46,13 @@ Save your profile, open **Discover**, and choose **Enable Arbeitnow** for person
 Filter the ranked results and expand **Why this result?** to see matching evidence. **Save link to Review** keeps a bookmark. Add details manually in Review for persistent matching. Results and refresh preferences are outside the JSON backup. A reload during cooldown can leave results empty until the next eligible refresh.
 
 Run `python scripts/check-discovery.py` with the browser setup above for controlled responses. Set `LIVE=1` for one public feed request per browser context.
+
+## Optional tools
+
+In Discover, select Remotive for remote work. Enable and pause each provider independently. Remotive has a 24-hour publication delay and a six-hour request cooldown. Follow the source link to check work eligibility.
+
+In Review, open **Draft a cover letter**. Enter the role, motivation and a real example. Confirm the facts, generate an editable local template and download your text. No external model, fee or submission is involved. Leaving the page discards the draft.
+
+After saving a follow-up date, use **Export saved date (.ics)** in Review or Today. The all-day event has a generic title and contains no vacancy URL, notes or employer details. Import it in your calendar. After rescheduling, download again and check for duplicate events since clients differ in how they handle repeat imports. Completing a reminder in Huntscope leaves calendar copies untouched.
+
+For calendar client verification, import the same synthetic reminder in two separate calendar clients. Check the all-day date across a DST boundary. Reschedule, reimport and record each client's update or duplicate behavior. Remove the test events afterward.

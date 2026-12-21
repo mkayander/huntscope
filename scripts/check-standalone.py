@@ -13,10 +13,10 @@ with sync_playwright() as pw:
         p.on('request', lambda r: leaks.append(r.url.split('?')[0]) if 'TestCanary' in r.url + (r.post_data or '') else None)
 
         def click(t):
-            p.get_by_text(t, exact=True).first.click()
+            p.get_by_text(t, exact=True).filter(visible=True).first.click()
 
         def see(t):
-            p.get_by_text(t, exact=False).first.wait_for()
+            p.get_by_text(t, exact=False).filter(visible=True).first.wait_for()
             if p.evaluate('document.documentElement.scrollWidth>innerWidth'):
                 raise AssertionError(p.url)
 
@@ -48,12 +48,12 @@ with sync_playwright() as pw:
             see('New matches · 1')
             p.get_by_text('TestCanary').first.click()
             click('Save')
-            see('Saved')
+            p.get_by_text('Saved', exact=True).first.wait_for()
             click('Mark applied')
             see('Applied')
             assert p.get_by_role('button', name='Applied', exact=True).first.is_disabled()
             click('Add follow-up')
-            date = datetime.date.today()
+            date = datetime.date.fromisoformat(p.evaluate("new Date().toLocaleDateString('sv-SE')"))
             p.locator('[name=due]').fill(str(date))
             click('Schedule')
             see('Next contact')

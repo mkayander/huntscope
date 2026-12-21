@@ -43,3 +43,9 @@ Invitation draft for volunteers
 > Are you currently looking for work? We’re testing a job-search tool in a short session. Bring one unfamiliar public posting. You’ll use your own device, and we’ll ask which job sites you use. Participation is voluntary. We record anonymous counts and timing only. You can stop at any point.
 
 Open [the scorecard](pilot-scorecard.html) locally in a separate window. Read the prompt above after consent. Enter whole elapsed seconds rounded up. Mark assistance or failure even if the participant eventually finishes. Count each source once per seeker, including sources outside the shortlist. Copy only aggregate results into the report before closing. The scorecard retains nothing after reload.
+
+## Two-week analysis
+
+Copy [the blank header](pilot-template.csv) to a private CSV outside the repository. Enter one anonymous row per participant, combining both weeks. Use active, hired, withdrew or unknown for weekly status at the start of each week. Enter weekly sourced decisions, total posts seen, repeats, excluded postings checked and missed opportunities as counts. Use zero counts for inactive rows. Enter paired seconds for comparable 20-post sets or leave both times empty.
+
+Run `python scripts/pilot-report.py < private.csv` from the repository root. Share only aggregate output. Check pair count and attrition before interpreting the median. Numeric targets alone cannot authorize expansion. Review each missed opportunity and record which follow-up features participants requested. See the [scheduled collection decision](SCHEDULED_COLLECTION.md).
