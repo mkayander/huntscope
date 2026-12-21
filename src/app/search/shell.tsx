@@ -1,4 +1,5 @@
 "use client";
+import { DiscoveryProvider, clearDiscovery } from "./discover";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
@@ -100,6 +101,7 @@ export function Shell({
         );
       else {
         if (w.revision) await browserStore().reset(w.id, w.revision);
+        clearDiscovery();
         set({ ...empty });
       }
       return true;
@@ -147,7 +149,7 @@ export function Shell({
         {w ? (
           <Context.Provider value={{ w, base, save }}>
             <fieldset disabled={busy} className="min-w-0">
-              {children}
+              <DiscoveryProvider>{children}</DiscoveryProvider>
             </fieldset>
           </Context.Provider>
         ) : (
