@@ -27,3 +27,14 @@ Assistant,Example,Payroll,invalid
 - Edit the demo and exit. Confirm local data is unchanged. Check folder and GitHub entry points still work with test sources.
 - Inspect network requests while using local features. Verify no job text, links or profile values leave the browser. Do not follow external job links during this check.
 - Run the [pilot protocol](pilot.md) and record actual aggregate outcomes before closing #30.
+
+## Repeatable browser checks
+
+With Python Playwright and its Chromium browser installed, start Huntscope at localhost port 3000 and run the following commands. Set `SITE` to test a deployment and optionally set `CHROMIUM` to a system browser executable.
+
+```sh
+python scripts/check-standalone.py
+python scripts/check-vacancy-preview.py
+```
+
+The first script uses disposable desktop and Pixel 5 browser contexts and synthetic data. It checks the main workflow and looks for a test marker in request URLs and bodies. The second reproduces the edit-to-add transition at desktop and narrow widths. Physical devices, signed-in GitHub access and the participant pilot require separate checks.
