@@ -57,7 +57,11 @@ function Reminder({ vacancyId, item }: { vacancyId: string; item?: FollowUp }) {
 export function Review() {
   const { w, base, save } = useWorkspace();
   const p = w.profiles[0];
-  const rows = w.vacancies.map((v) => ({ v, match: p && matchVacancy(p, v) }));
+  const rows = w.vacancies.map((v, index) => ({
+    v,
+    index,
+    match: p && matchVacancy(p, v),
+  }));
   return (
     <>
       {!p && (
@@ -80,7 +84,7 @@ export function Review() {
             <h2 className="my-4 text-xl text-teal-200">
               {group} · {items.length}
             </h2>
-            {items.map(({ v, match }) => {
+            {items.map(({ v, index, match }) => {
               const d = w.decisions.find(
                 (x) => x.profileId === p?.id && x.vacancyId === v.id,
               );
@@ -108,7 +112,7 @@ export function Review() {
                     </p>
                   ))}
                   <Link
-                    href={base + "/import?edit=" + encodeURIComponent(v.id)}
+                    href={base + "/import?edit=" + w.revision + "-" + index}
                   >
                     Edit details →
                   </Link>

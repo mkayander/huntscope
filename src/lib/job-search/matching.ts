@@ -24,13 +24,16 @@ export function matchVacancy(p: SearchProfile, v: Vacancy) {
   );
   if (
     p.region &&
-    v.source === "remotive" &&
+    (v.source === "remotive" || v.source === "arbeitnow") &&
     v.region?.toLowerCase() !== p.region.toLowerCase()
   ) {
     reasons.push({
       rule: "Regional eligibility",
       evidence: v.region ?? "Unknown",
-      result: v.region?.toLowerCase() === "worldwide" ? "Match" : "Review",
+      result:
+        v.mode === "remote" && v.region?.toLowerCase() === "worldwide"
+          ? "Match"
+          : "Review",
     });
   } else if (p.region)
     compare(

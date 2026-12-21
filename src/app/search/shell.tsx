@@ -90,7 +90,7 @@ export function Shell({
     lock(true);
     warn("");
     try {
-      if (demo) set(next ?? example);
+      if (demo) set({ ...(next ?? example), revision: w.revision + 1 });
       else if (next)
         set(
           await browserStore().save({

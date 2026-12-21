@@ -56,3 +56,9 @@ In Review, open **Draft a cover letter**. Enter the role, motivation and a real 
 After saving a follow-up date, use **Export saved date (.ics)** in Review or Today. The all-day event has a generic title and contains no vacancy URL, notes or employer details. Import it in your calendar. After rescheduling, download again and check for duplicate events since clients differ in how they handle repeat imports. Completing a reminder in Huntscope leaves calendar copies untouched.
 
 For calendar client verification, import the same synthetic reminder in two separate calendar clients. Check the all-day date across a DST boundary. Reschedule, reimport and record each client's update or duplicate behavior. Remove the test events afterward.
+
+### Additional release checks
+
+- Run `python scripts/check-local-source.py` to exercise the dashboard with a temporary Chromium filesystem and synthetic tracker. The test substitutes only the folder picker and discards the browser context on exit.
+- Run `python scripts/check-discovery.py` without LIVE to verify that discovery and editing work with folder APIs disabled. The fixture checks request URLs, headers and bodies for marker values. Edit links are scoped to one workspace revision. Return to Review to reopen an expired link.
+- For authenticated GitHub coverage, use a test account and a private copy of `fixtures/career-ops-repo`. Install the GitHub App on that repository alone. Sign in, select the repository, open the dashboard and verify the Acme row. Check that the source is read-only, sign out, reload and verify that the private tracker is no longer visible. Record browser and outcome without account details.

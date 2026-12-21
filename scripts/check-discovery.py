@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright, expect
 
 site = os.getenv("SITE", "http://localhost:3000").rstrip("/")
 endpoint = "https://www.arbeitnow.com/api/job-board-api"
-job = dict(title="Accountant", slug="test", company_name="Test source",
+job = dict(title="Accountant", slug="PrivateJobCanary", company_name="Test source",
            url="https://www.arbeitnow.com/jobs/test", description="Excel")
 live = os.getenv("LIVE") == "1"
 
@@ -13,6 +13,13 @@ live = os.getenv("LIVE") == "1"
 def check(browser, device):
     context = browser.new_context(**device, service_workers="allow" if live else "block")
     page = context.new_page()
+    page.add_init_script("delete window.showDirectoryPicker; delete window.showOpenFilePicker;")
+    leaks = []
+    def inspect(request):
+        payload = request.url + (request.post_data or "") + str(request.headers)
+        if any(marker in payload for marker in ("PrivateJobCanary", "TestCanary")):
+            leaks.append(request.resource_type)
+    page.on("request", inspect)
     page.set_default_timeout(30000)
     requests, errors = [], []
     page.on("pageerror", lambda error: errors.append(str(error)))
@@ -77,6 +84,13 @@ def check(browser, device):
     click("Save")
     expect(page.get_by_text("Saved", exact=True).first).to_be_visible()
     assert len(requests) == (1 if live else 5)
+    page.get_by_text("Edit details").first.click()
+    see("Preview vacancy")
+    assert "PrivateJobCanary" not in page.url
+    page.reload()
+    see("Preview vacancy")
+    assert page.locator("input[name=url]").input_value()
+    assert not leaks, leaks
     assert not errors, errors
     context.close()
 
