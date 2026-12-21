@@ -8,6 +8,18 @@ Choose **Start or resume search**. Your data lives in this browser on this site.
 4. In **Review**, check the evidence. Save or dismiss the job. After applying separately, choose **Mark applied**. Schedule a follow-up.
 5. **Today** shows due contacts first, then matches without decisions or applications. Complete or reschedule a contact there.
 
+## Daily workflow
+
+- Use **New profile** for another search. Switching **Active profile** changes scoring and save or dismiss decisions. Applications, personal notes and follow-ups are shared across profiles.
+- **Discover** combines enabled feeds. Search for several words together, narrow by location, remote status, source or match, and use **Clear filters** to start over. Filters stay in this browser outside the backup. Check the posting date and source cooldown before refreshing.
+- Fit shows the percentage of positive criteria met, including preferences. A hard exclusion gives zero. Use excluded terms or exact company names in Profile. Check the evidence before applying.
+- Exact repeats collapse and similar postings are flagged for comparison. Saving or dismissing a result keeps a reference in Review, so the link leaves Discover across profiles. Open Review to change the decision or add details. Provider descriptions stay out of the backup.
+- In **Board**, use **Jump to column** or scroll sideways. Change **Stage** on a card or select several jobs and move them together. Moving a saved job to any application stage records an application locally. Apply on the employer site yourself. Expand the timeline to see changes.
+- **Undo last change** reverses one workspace edit during the current session, including a bulk move. Export before reset or restore. Neither operation can be undone.
+- Today and Board count the first recorded application stage, first Interview and first Offer per vacancy, plus completed follow-ups. The seven-day window includes today and six previous local calendar days.
+
+Run `python scripts/check-daily.py` against a running build with Playwright and Chromium. It uses synthetic feeds and isolated desktop and mobile contexts, including a restore from a version 1 backup.
+
 ## Release checks for #30
 
 Use synthetic data and a fresh browser profile. Repeat on a phone and desktop, including a browser without folder access. Record browser version and pass or fail for each step.

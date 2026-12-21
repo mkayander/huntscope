@@ -67,6 +67,7 @@ export function Shell({
 }) {
   const [w, set] = useState<Workspace | null>(demo ? example : null);
   const [error, warn] = useState("");
+  const [previous, remember] = useState<Workspace>();
   const [busy, lock] = useState(false);
   const { section } = useParams();
   const base = demo ? "/search/demo" : "/search/local";
@@ -85,7 +86,7 @@ export function Shell({
       active = false;
     };
   }, [demo]);
-  async function save(next: Workspace | null) {
+  async function save(next: Workspace | null, undo = false) {
     if (!w || busy) return false;
     lock(true);
     warn("");
@@ -104,6 +105,7 @@ export function Shell({
         clearDiscovery();
         set({ ...empty });
       }
+      remember(!undo && next && section !== "settings" ? w : undefined);
       return true;
     } catch (e) {
       warn(
@@ -118,7 +120,13 @@ export function Shell({
   }
   return (
     <main className="job-search min-h-screen bg-slate-950 text-slate-100">
-      <div className="mx-auto max-w-3xl px-5 py-10">
+      <div
+        className={
+          section === "board"
+            ? "mx-auto max-w-screen-2xl px-4 py-8"
+            : "mx-auto max-w-3xl px-5 py-10"
+        }
+      >
         <header className="flex items-center justify-between">
           <Link href="/" className="text-xl font-bold tracking-tight">
             Huntscope
@@ -141,6 +149,44 @@ export function Shell({
             </Link>
           ))}
         </nav>
+        {w && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            {w.profiles.length > 0 && (
+              <label className="max-w-full">
+                Active profile
+                <select
+                  disabled={busy}
+                  value={w.profiles[0]?.id}
+                  onChange={(e) => {
+                    const chosen = w.profiles.find(
+                      (p) => p.id === e.target.value,
+                    );
+                    if (chosen)
+                      void save({
+                        ...w,
+                        profiles: [
+                          chosen,
+                          ...w.profiles.filter((p) => p.id !== chosen.id),
+                        ],
+                      });
+                  }}
+                >
+                  {w.profiles.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name ?? p.roles.join(", ")}
+                      {p.region ? " · " + p.region : ""}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {previous && (
+              <button disabled={busy} onClick={() => void save(previous, true)}>
+                Undo last change
+              </button>
+            )}
+          </div>
+        )}
         {error && (
           <p role="alert" className="mb-4 text-orange-300">
             {error}

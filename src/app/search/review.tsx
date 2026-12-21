@@ -1,3 +1,5 @@
+import { Notes, Progress } from "./board";
+import { currentStage } from "~/lib/job-search/workflow";
 import { Calendar, Draft } from "./application-tools";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -88,7 +90,7 @@ export function Review() {
               const d = w.decisions.find(
                 (x) => x.profileId === p?.id && x.vacancyId === v.id,
               );
-              const sent = w.applications.some((a) => a.vacancyId === v.id);
+              const sent = w.applications.find((a) => a.vacancyId === v.id);
               const reminder = w.followUps.find(
                 (f) => f.vacancyId === v.id && !f.completedAt,
               );
@@ -106,6 +108,17 @@ export function Review() {
                       original ↗
                     </a>
                   )}
+                  {match && (
+                    <strong className="text-teal-200">
+                      {match.score}% fit ·{" "}
+                      {match.result === "Exclude"
+                        ? "Excluded by a rule"
+                        : match.matched +
+                          " of " +
+                          match.reasons.length +
+                          " criteria met"}
+                    </strong>
+                  )}
                   {match?.reasons.map((r, i) => (
                     <p key={i}>
                       {r.rule} · {r.evidence} ({r.result})
@@ -116,6 +129,7 @@ export function Review() {
                   >
                     Edit details →
                   </Link>
+                  <Notes v={v} />
                   <Draft title={v.title} />
                   {d && (
                     <p role="status">
@@ -164,12 +178,12 @@ export function Review() {
                       </>
                     )}
                     <button
-                      disabled={sent}
+                      disabled={!!sent}
                       onClick={() =>
                         void save(applied(w, v.id, new Date().toISOString()))
                       }
                     >
-                      {sent ? "Applied" : "Mark applied"}
+                      {sent ? currentStage(sent) : "Mark applied"}
                     </button>
                   </div>
                   <details open={!!reminder}>
@@ -220,6 +234,7 @@ export function Today() {
   }
   return (
     <>
+      <Progress />
       <h2 className="my-4 text-xl">Contacts due · {due.length}</h2>
       {!due.length && <p>No follow-ups due.</p>}
       {due.map((f) => {

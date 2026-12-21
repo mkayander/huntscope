@@ -6,18 +6,13 @@ import {
   useEffect,
   useEffectEvent,
   useRef,
-  useMemo,
 } from "react";
 import { fetchRemote } from "~/lib/job-search/sources/remotive";
+import { Countdown, Results, filterKey } from "./results";
 import Link from "next/link";
 import type { Vacancy } from "~/lib/job-search/workspace";
 import { fetchArbeitnow, FeedError } from "~/lib/job-search/sources/arbeitnow";
-import {
-  batch,
-  ranked,
-  retryAt,
-  bookmark,
-} from "~/lib/job-search/sources/discovery";
+import { batch, retryAt } from "~/lib/job-search/sources/discovery";
 import { useWorkspace } from "./shell";
 
 const remoteKey = "huntscope.discovery.remotive.v1";
@@ -38,6 +33,7 @@ function read(key: string): State {
   return value ? (JSON.parse(value) as State) : initial;
 }
 export function clearDiscovery() {
+  localStorage.removeItem(filterKey);
   localStorage.removeItem(localKey);
   localStorage.removeItem(remoteKey);
 }
@@ -158,18 +154,12 @@ export function DiscoveryProvider({ children }: { children: React.ReactNode }) {
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 export function Discover() {
-  const { w, base, save } = useWorkspace();
+  const { w, base } = useWorkspace();
   const { local, remote } = useContext(Context)!;
   const [source, pick] = useState("Arbeitnow");
   const worldwide = source === "Remotive";
   const feed = worldwide ? remote : local;
   const { state: s, posts, busy, message, refresh } = feed;
-  const rows = useMemo(() => ranked(w, posts), [w, posts]);
-  const [limit, more] = useState(15);
-  const [filter, choose] = useState("All");
-  const visible = rows.filter(
-    (r) => filter === "All" || filter === r.match.result,
-  );
   if (base === "/search/demo")
     return (
       <Link className="action" href="/search/local/profile">
@@ -184,6 +174,19 @@ export function Discover() {
     );
   return (
     <>
+      <p className="mb-4 text-sm">
+        Results combine enabled feeds.{" "}
+        <a
+          className="underline"
+          href="https://www.arbeitnow.com/"
+          rel="noreferrer"
+          target="_blank"
+        >
+          Arbeitnow
+        </a>{" "}
+        · {local.state.enabled ? "On" : "Off"} / Remotive ·{" "}
+        {remote.state.enabled ? "On" : "Off"}. Manage each source below.
+      </p>
       <article>
         <label>
           Job source
@@ -191,8 +194,6 @@ export function Discover() {
             value={source}
             onChange={(e) => {
               pick(e.target.value);
-              choose("All");
-              more(15);
             }}
           >
             <option>Arbeitnow</option>
@@ -259,6 +260,7 @@ export function Discover() {
             </button>
           )}
         </div>
+        {s.enabled && <Countdown until={s.next} />}
         <div role="status">
           {busy ? "Refreshing…" : message}
           {s.last && (
@@ -275,63 +277,8 @@ export function Discover() {
           )}
         </div>
       </article>
-      {s.enabled && posts.length > 0 && (
-        <>
-          <label>
-            Results
-            <select
-              value={filter}
-              onChange={(e) => {
-                choose(e.target.value);
-                more(15);
-              }}
-            >
-              {["All", "Match", "Review", "Exclude"].map((k) => (
-                <option key={k} value={k}>
-                  {k} (
-                  {k === "All"
-                    ? rows.length
-                    : rows.filter((r) => r.match.result === k).length}
-                  )
-                </option>
-              ))}
-            </select>
-          </label>
-          {!visible.length && <p>No unsaved results in this group.</p>}
-          {visible.slice(0, limit).map(({ vacancy: v, match, kind }) => (
-            <article key={v.id}>
-              <strong>
-                {match.result}
-                {kind === "possible" ? " · Possible duplicate" : ""}
-              </strong>
-              <a
-                className="text-xl underline"
-                href={v.url}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {source} · {v.title} ↗
-              </a>
-              <p>
-                {v.company} · {v.region ?? "Location unknown"}
-              </p>
-              <details>
-                <summary>Why this result?</summary>
-                {match.reasons.map((r, i) => (
-                  <p key={i}>
-                    {r.rule} · {r.result} · {r.evidence.slice(0, 180)}
-                  </p>
-                ))}
-              </details>
-              <button onClick={() => void save(bookmark(w, v))}>
-                Save link to Review
-              </button>
-            </article>
-          ))}
-          {visible.length > limit && (
-            <button onClick={() => more(limit + 15)}>Show more</button>
-          )}
-        </>
+      {(local.posts.length > 0 || remote.posts.length > 0) && (
+        <Results local={local.posts} remote={remote.posts} />
       )}
       {s.enabled &&
         s.last &&

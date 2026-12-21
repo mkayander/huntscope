@@ -77,10 +77,29 @@ export function matchVacancy(p: SearchProfile, v: Vacancy) {
       });
     }
   }
+  const company = v.company?.trim().toLowerCase();
+  if (company && p.blocked?.some((name) => name.toLowerCase() === company)) {
+    reasons.push({
+      rule: "Blocked company",
+      evidence: v.company!,
+      result: "Exclude",
+    });
+  }
+  for (const term of p.excluded ?? []) {
+    if (contains(v.title ?? "", term) || contains(v.description ?? "", term))
+      reasons.push({
+        rule: "Excluded keyword",
+        evidence: term,
+        result: "Exclude",
+      });
+  }
   const result: Result = reasons.some((r) => r.result === "Exclude")
     ? "Exclude"
     : reasons.some((r) => r.result === "Review")
       ? "Review"
       : "Match";
-  return { result, reasons };
+  const matched = reasons.filter((r) => r.result === "Match").length;
+  const score =
+    result === "Exclude" ? 0 : Math.round((100 * matched) / reasons.length);
+  return { result, reasons, score, matched };
 }

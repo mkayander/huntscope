@@ -77,3 +77,7 @@ stopped and the user must reload the folder. This avoids silently overwriting
 newer changes.
 
 GitHub repository connections remain read-only.
+
+## Standalone JSON backups
+
+Browser workspaces are separate from repository files. Existing version 1 backups still load. The first profile is active. Profile fields `name`, `blocked` and `excluded`, and vacancy fields `notes` and `publishedAt`, are optional. Older builds with strict validation may reject backups containing new fields. Keep an original export when changing versions. Personal notes are included in plain text. Discovery feed caches and filter preferences are excluded.

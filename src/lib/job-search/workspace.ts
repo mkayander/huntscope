@@ -10,6 +10,9 @@ const pay = z.strictObject({
 });
 const profile = z.strictObject({
   id: text,
+  name: text.optional(),
+  excluded: z.array(text).optional(),
+  blocked: z.array(text).optional(),
   roles: z.array(text).min(1),
   region: text.optional(),
   modes: z.array(mode),
@@ -29,6 +32,8 @@ export const vacancySchema = z
     region: text.optional(),
     mode: mode.optional(),
     pay: pay.optional(),
+    notes: z.string().optional(),
+    publishedAt: instant.optional(),
     discoveredAt: instant,
     updatedAt: instant,
   })
