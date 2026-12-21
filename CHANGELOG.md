@@ -1,3 +1,10 @@
+# [1.2.0](https://github.com/mkayander/huntscope/compare/v1.1.1...v1.2.0) (2026-12-21)
+
+
+### Features
+
+* discover and refresh European vacancies with Arbeitnow ([#40](https://github.com/mkayander/huntscope/issues/40)) ([b48387a](https://github.com/mkayander/huntscope/commit/b48387a1f325bf85101316aad30a03cad27ffd76))
+
 ## [1.1.1](https://github.com/mkayander/huntscope/compare/v1.1.0...v1.1.1) (2026-12-21)
 
 
