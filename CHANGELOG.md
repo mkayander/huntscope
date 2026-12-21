@@ -1,3 +1,10 @@
+## [1.1.1](https://github.com/mkayander/huntscope/compare/v1.1.0...v1.1.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* clear vacancy preview when switching from edit to add ([#39](https://github.com/mkayander/huntscope/issues/39)) ([6a1f128](https://github.com/mkayander/huntscope/commit/6a1f128d8c12bf547eae7b6cb99dd26d2c6ae581))
+
 # [1.1.0](https://github.com/mkayander/huntscope/compare/v1.0.0...v1.1.0) (2026-12-20)
 
 
