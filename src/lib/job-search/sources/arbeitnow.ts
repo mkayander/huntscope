@@ -23,11 +23,11 @@ export class FeedError extends Error {
     readonly status?: number,
     readonly retryAfter?: string | null,
   ) {
-    super("Arbeitnow: " + kind);
+    super("Job feed: " + kind);
   }
 }
 // Plain text for matching only. Never mount provider HTML in the document.
-function plain(html: string) {
+export function plain(html: string) {
   return html
     .replace(/&lt;/gi, "<")
     .replace(/&gt;/gi, ">")

@@ -75,7 +75,7 @@ def check(browser, device):
     page.locator("nav").get_by_text("Review").click()
     see("Open original")
     click("Save")
-    see("Saved")
+    expect(page.get_by_text("Saved", exact=True).first).to_be_visible()
     assert len(requests) == (1 if live else 5)
     assert not errors, errors
     context.close()
