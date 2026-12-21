@@ -1,3 +1,10 @@
+# [1.3.0](https://github.com/mkayander/huntscope/compare/v1.2.0...v1.3.0) (2026-12-21)
+
+
+### Features
+
+* add remote discovery, calendar export and local letter drafts ([#41](https://github.com/mkayander/huntscope/issues/41)) ([2251688](https://github.com/mkayander/huntscope/commit/225168805881e44c889e81ffd79f8c535e0c557d))
+
 # [1.2.0](https://github.com/mkayander/huntscope/compare/v1.1.1...v1.2.0) (2026-12-21)
 
 
