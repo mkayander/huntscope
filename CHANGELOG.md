@@ -1,3 +1,10 @@
+## [1.3.1](https://github.com/mkayander/huntscope/compare/v1.3.0...v1.3.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* keep vacancy identifiers private and report incomplete pilot evidence ([#42](https://github.com/mkayander/huntscope/issues/42)) ([3d19936](https://github.com/mkayander/huntscope/commit/3d199365bd17e67371c726b75fa75720c5f9cc1d))
+
 # [1.3.0](https://github.com/mkayander/huntscope/compare/v1.2.0...v1.3.0) (2026-12-21)
 
 
