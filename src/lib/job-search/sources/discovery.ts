@@ -37,7 +37,14 @@ export function ranked(w: Workspace, posts: Vacancy[]) {
       ...row,
       match: matchVacancy(profile, row.vacancy),
     }))
-    .sort((a, b) => order[a.match.result] - order[b.match.result]);
+    .sort(
+      (a, b) =>
+        order[a.match.result] - order[b.match.result] ||
+        b.match.score - a.match.score ||
+        (b.vacancy.publishedAt ?? "").localeCompare(
+          a.vacancy.publishedAt ?? "",
+        ),
+    );
 }
 export function bookmark(w: Workspace, v: Vacancy): Workspace {
   if (

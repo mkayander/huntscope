@@ -5,6 +5,7 @@ import { FeedError, plain } from "./arbeitnow";
 
 const text = z.string().trim().min(1);
 const job = z.object({
+  publication_date: z.string().optional(),
   id: z.int().positive(),
   title: text,
   company_name: text,
@@ -34,6 +35,10 @@ export function parseRemote(raw: unknown, at: string) {
       rejected.push(i + 1);
       return;
     }
+    const date = j.publication_date;
+    const timestamp = date
+      ? Date.parse(/(Z|[+-]\d\d:\d\d)$/i.test(date) ? date : date + "Z")
+      : NaN;
     vacancies.push(
       normalizeVacancy({
         id: "remotive:" + j.id,
@@ -45,6 +50,9 @@ export function parseRemote(raw: unknown, at: string) {
         mode: "remote",
         region: (j.candidate_required_location ?? "").trim() || undefined,
         description: plain(j.description ?? "") || undefined,
+        publishedAt: Number.isFinite(timestamp)
+          ? new Date(timestamp).toISOString()
+          : undefined,
         discoveredAt: at,
         updatedAt: at,
       }),

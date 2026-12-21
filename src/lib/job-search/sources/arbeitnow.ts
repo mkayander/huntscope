@@ -9,6 +9,13 @@ const pageSchema = z.object({
 });
 const text = z.string().trim().min(1);
 const posting = z.object({
+  created_at: z
+    .number()
+    .int()
+    .positive()
+    .max(253402300799)
+    .nullish()
+    .catch(undefined),
   slug: text,
   title: text,
   company_name: text,
@@ -77,6 +84,9 @@ export function parsePage(raw: unknown, page: number, at: string) {
         description: plain(j.description ?? "") || undefined,
         mode: j.remote ? "remote" : undefined,
         region: (j.location ?? "").trim() || undefined,
+        publishedAt: j.created_at
+          ? new Date(j.created_at * 1000).toISOString()
+          : undefined,
         discoveredAt: at,
         updatedAt: at,
       }),

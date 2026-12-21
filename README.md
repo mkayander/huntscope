@@ -1,8 +1,8 @@
 # Huntscope
 
-[Standalone search guide](./docs/STANDALONE.md) · Start with a profile and import jobs from text, links or CSV without signing in.
+Use Huntscope to find jobs, compare them against your profiles and track applications in your browser without signing in. [Open Discover](https://huntscope.vercel.app/search/local/discover) or read the [standalone search guide](./docs/STANDALONE.md).
 
-A career-ops dashboard for visualizing repository data. Connect a GitHub repository via the GitHub App, or open a local folder in the browser to explore career-ops data without signing in.
+For the career-ops dashboard, connect a GitHub repository via the GitHub App, or open a local folder in the browser to explore career-ops data without signing in.
 
 See the [proposed development strategy (RU)](./docs/STRATEGY.ru.md) for the path to standalone job-search automation.
 

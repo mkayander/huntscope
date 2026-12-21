@@ -1,3 +1,4 @@
+import { Board } from "./board";
 import { Discover } from "./discover";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -13,129 +14,169 @@ export const features = [
   { slug: "import", name: "Add vacancy", View: ImportForm },
   { slug: "csv", name: "CSV import", View: CsvImport },
   { slug: "review", name: "Review", View: Review },
+  { slug: "board", name: "Board", View: Board },
   { slug: "today", name: "Today", View: Today },
   { slug: "settings", name: "Backup", View: Settings },
 ];
 function Profile() {
+  const { w } = useWorkspace();
+  return <ProfileEditor key={w.revision} />;
+}
+function ProfileEditor() {
   const { w, base, save } = useWorkspace();
   const router = useRouter();
-  const p = w.profiles[0];
+  const [adding, add] = useState(false);
+  const p = adding ? undefined : w.profiles[0];
   const [error, warn] = useState("");
   return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        const data = new FormData(e.currentTarget);
-        const value = (key: string) =>
-          ((data.get(key) as string | null) ?? "").trim();
-        const list = (key: string) =>
-          value(key)
-            .split(",")
-            .map((x) => x.trim())
-            .filter(Boolean);
-        const parsed = workspaceSchema.safeParse({
-          ...w,
-          profiles: [
-            {
-              id: p?.id ?? crypto.randomUUID(),
-              roles: list("roles"),
-              region: value("region") || undefined,
-              modes: data.getAll("mode"),
-              required: list("required"),
-              preferred: list("preferred"),
-              minimumPay: value("amount")
-                ? {
-                    amount: Number(value("amount")),
-                    currency: value("currency").toUpperCase(),
-                    period: value("period"),
-                  }
-                : undefined,
-            },
-            ...w.profiles.slice(1),
-          ],
-        });
-        if (!parsed.success)
-          return warn(
-            "Enter a role and check the salary and three-letter currency code.",
-          );
-        void save(parsed.data).then((ok) => {
-          if (ok)
-            router.push(base + (w.vacancies.length ? "/review" : "/import"));
-        });
-      }}
-    >
-      <label>
-        Roles and aliases, separated by commas
-        <input
-          required
-          name="roles"
-          placeholder="Accountant, Bookkeeper"
-          defaultValue={p?.roles.join(", ")}
-        />
-      </label>
-      <label>
-        Region
-        <input name="region" defaultValue={p?.region} />
-      </label>
-      <fieldset>
-        <legend>Work mode · leave blank for any</legend>
-        {["remote", "hybrid", "onsite"].map((m) => (
-          <label key={m} className="mr-5 inline-block py-2">
+    <>
+      {w.profiles.length > 0 && (
+        <button className="mb-5" onClick={() => add(!adding)}>
+          {adding ? "Cancel new profile" : "New profile"}
+        </button>
+      )}
+      <form
+        key={adding ? "new" : "current"}
+        onSubmit={(e) => {
+          e.preventDefault();
+          const data = new FormData(e.currentTarget);
+          const value = (key: string) =>
+            ((data.get(key) as string | null) ?? "").trim();
+          const list = (key: string) =>
+            value(key)
+              .split(",")
+              .map((x) => x.trim())
+              .filter(Boolean);
+          const parsed = workspaceSchema.safeParse({
+            ...w,
+            profiles: [
+              {
+                id: p?.id ?? crypto.randomUUID(),
+                name: value("name") || undefined,
+                excluded: list("excluded"),
+                blocked: list("blocked"),
+                roles: list("roles"),
+                region: value("region") || undefined,
+                modes: data.getAll("mode"),
+                required: list("required"),
+                preferred: list("preferred"),
+                minimumPay: value("amount")
+                  ? {
+                      amount: Number(value("amount")),
+                      currency: value("currency").toUpperCase(),
+                      period: value("period"),
+                    }
+                  : undefined,
+              },
+              ...w.profiles.filter((x) => x.id !== p?.id),
+            ],
+          });
+          if (!parsed.success)
+            return warn(
+              "Enter a role and check the salary and three-letter currency code.",
+            );
+          void save(parsed.data).then((ok) => {
+            if (ok)
+              router.push(base + (w.vacancies.length ? "/review" : "/import"));
+          });
+        }}
+      >
+        <label>
+          Roles and aliases, separated by commas
+          <input
+            required
+            name="roles"
+            placeholder="Accountant, Bookkeeper"
+            defaultValue={p?.roles.join(", ")}
+          />
+        </label>
+        <label>
+          Region
+          <input name="region" defaultValue={p?.region} />
+        </label>
+        <label>
+          Profile name (optional)
+          <input name="name" defaultValue={p?.name} />
+        </label>
+        <fieldset>
+          <legend>Work mode · leave blank for any</legend>
+          {["remote", "hybrid", "onsite"].map((m) => (
+            <label key={m} className="mr-5 inline-block py-2">
+              <input
+                type="checkbox"
+                name="mode"
+                value={m}
+                defaultChecked={p?.modes.some((x) => x === m)}
+              />{" "}
+              {m}
+            </label>
+          ))}
+        </fieldset>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <label>
+            Minimum pay
             <input
-              type="checkbox"
-              name="mode"
-              value={m}
-              defaultChecked={p?.modes.some((x) => x === m)}
-            />{" "}
-            {m}
+              name="amount"
+              type="number"
+              min="0"
+              step="any"
+              defaultValue={p?.minimumPay?.amount}
+            />
           </label>
-        ))}
-      </fieldset>
-      <div className="grid gap-3 sm:grid-cols-3">
+          <label>
+            Currency
+            <input
+              name="currency"
+              placeholder="USD"
+              defaultValue={p?.minimumPay?.currency}
+            />
+          </label>
+          <label>
+            Per
+            <select
+              name="period"
+              defaultValue={p?.minimumPay?.period ?? "year"}
+            >
+              {["hour", "day", "week", "month", "year"].map((x) => (
+                <option key={x}>{x}</option>
+              ))}
+            </select>
+          </label>
+        </div>
         <label>
-          Minimum pay
+          Required keywords
           <input
-            name="amount"
-            type="number"
-            min="0"
-            step="any"
-            defaultValue={p?.minimumPay?.amount}
+            name="required"
+            placeholder="Excel, payroll"
+            defaultValue={p?.required.join(", ")}
           />
         </label>
         <label>
-          Currency
+          Preferred keywords
+          <input name="preferred" defaultValue={p?.preferred.join(", ")} />
+        </label>
+        <label>
+          Excluded keywords
           <input
-            name="currency"
-            placeholder="USD"
-            defaultValue={p?.minimumPay?.currency}
+            name="excluded"
+            placeholder="Unpaid, internship"
+            defaultValue={p?.excluded?.join(", ")}
           />
         </label>
         <label>
-          Per
-          <select name="period" defaultValue={p?.minimumPay?.period ?? "year"}>
-            {["hour", "day", "week", "month", "year"].map((x) => (
-              <option key={x}>{x}</option>
-            ))}
-          </select>
+          Blocked companies
+          <input
+            name="blocked"
+            placeholder="Exact names separated by commas"
+            defaultValue={p?.blocked?.join(", ")}
+          />
         </label>
-      </div>
-      <label>
-        Required keywords
-        <input
-          name="required"
-          placeholder="Excel, payroll"
-          defaultValue={p?.required.join(", ")}
-        />
-      </label>
-      <label>
-        Preferred keywords
-        <input name="preferred" defaultValue={p?.preferred.join(", ")} />
-      </label>
-      {error && <p role="alert">{error}</p>}
-      <button type="submit">
-        Save and {w.vacancies.length ? "review" : "add a vacancy"} →
-      </button>
-    </form>
+        {error && <p role="alert">{error}</p>}
+        <button type="submit">
+          Save and {w.vacancies.length ? "review" : "add a vacancy"} →
+        </button>
+      </form>
+    </>
   );
 }
 function Settings() {

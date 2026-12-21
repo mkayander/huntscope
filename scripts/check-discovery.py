@@ -81,7 +81,6 @@ def check(browser, device):
     see("Enable Arbeitnow")
     page.locator("nav").get_by_text("Review").click()
     see("Open original")
-    click("Save")
     expect(page.get_by_text("Saved", exact=True).first).to_be_visible()
     assert len(requests) == (1 if live else 5)
     page.get_by_text("Edit details").first.click()
