@@ -12,9 +12,13 @@ export function ImportForm() {
 }
 function Editor() {
   const query = useSearchParams();
+  const editId = query.get("edit");
+  return <VacancyForm key={JSON.stringify(editId)} editId={editId} />;
+}
+function VacancyForm({ editId }: { editId: string | null }) {
   const { w, base, save } = useWorkspace();
   const router = useRouter();
-  const old = w.vacancies.find((v) => v.id === query.get("edit"));
+  const old = w.vacancies.find((v) => v.id === editId);
   const [row, set] = useState<ReturnType<typeof previewBatch>[number]>();
   const [error, warn] = useState("");
   return (
