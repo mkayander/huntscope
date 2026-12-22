@@ -131,8 +131,8 @@ function GitHubRepoSignedOut({
         </p>
       ) : (
         <p className="text-sm text-white/70">
-          Optional: sign in with GitHub below, then install the Huntscope GitHub
-          App on exactly one private repository.
+          Sign in below and grant access to one repository. Huntscope reads
+          files through its server with read-only GitHub access.
         </p>
       )}
     </PanelDescriptionSlot>
@@ -145,7 +145,7 @@ function GitHubRepoSignedInIdle() {
       <PanelDescriptionSlot variant="landing">
         <p className="text-sm text-white/70">
           Install the Huntscope GitHub App on one selected repository. Huntscope
-          only receives read-only access to the repo you pick.
+          reads the selected files through its server with read-only access.
         </p>
       </PanelDescriptionSlot>
       <PanelPrimaryActionSlot centered>
@@ -200,6 +200,9 @@ function GitHubRepoSignedIn() {
 
   return (
     <>
+      {error && (
+        <p role="alert">Check your GitHub App access or open a local folder.</p>
+      )}
       <GitHubInstallationHealthCheckError message={errorMessage} />
       <GitHubRepoSignedInIdle />
     </>

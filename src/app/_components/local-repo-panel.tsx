@@ -50,7 +50,7 @@ export function LocalRepoPanel({ variant = "landing" }: LocalRepoPanelProps) {
     return (
       <PanelSection variant={variant}>
         <div className="flex flex-col gap-2">
-          <h2 className={titleClassName}>Local career-ops project</h2>
+          <h2 className={titleClassName}>Local Career Ops folder</h2>
           <p className="font-mono text-sm text-white/80">
             {state.preview.directoryName}
           </p>
@@ -158,11 +158,11 @@ export function LocalRepoPanel({ variant = "landing" }: LocalRepoPanelProps) {
   if (state.status === "unsupported") {
     return (
       <PanelSection variant={variant}>
-        <h2 className={titleClassName}>Local career-ops project</h2>
+        <h2 className={titleClassName}>Local Career Ops folder</h2>
         <PanelDescriptionSlot variant={variant}>
           <p className="text-sm text-white/70">
             Folder picking is not supported in this browser. Use Chrome or Edge
-            on desktop to open a local career-ops project from disk.
+            on desktop, or connect a GitHub repository below if available.
           </p>
         </PanelDescriptionSlot>
       </PanelSection>
@@ -171,7 +171,7 @@ export function LocalRepoPanel({ variant = "landing" }: LocalRepoPanelProps) {
 
   return (
     <PanelSection variant={variant}>
-      <h2 className={titleClassName}>Local career-ops project</h2>
+      <h2 className={titleClassName}>Local Career Ops folder</h2>
 
       <PanelDescriptionSlot variant={variant}>
         {isLoading ? (
@@ -179,10 +179,8 @@ export function LocalRepoPanel({ variant = "landing" }: LocalRepoPanelProps) {
         ) : (
           <div className="flex flex-col gap-2">
             <p className="text-sm text-white/70">
-              Open your career-ops project root — the folder that contains
-              `data/`, `reports/`, and the rest of your job-search files.
-              Huntscope reads directly from disk and refreshes when the folder
-              changes. GitHub sign-in is optional.
+              Choose the folder containing data/applications.md or
+              data/pipeline.md. Files stay on this device. No account needed.
             </p>
 
             {state.status === "permission-required" ? (
@@ -193,7 +191,9 @@ export function LocalRepoPanel({ variant = "landing" }: LocalRepoPanelProps) {
             ) : null}
 
             {state.status === "error" ? (
-              <p className="text-sm text-red-200">{state.message}</p>
+              <p className="text-sm text-red-200">
+                {state.message} Choose the data folder or try another source.
+              </p>
             ) : null}
           </div>
         )}
