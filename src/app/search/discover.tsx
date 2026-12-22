@@ -33,7 +33,9 @@ function read(key: string): State {
   return value ? (JSON.parse(value) as State) : initial;
 }
 export function clearDiscovery() {
-  localStorage.removeItem(filterKey);
+  for (const key of Object.keys(localStorage))
+    if (key === filterKey || key.startsWith(filterKey + "."))
+      localStorage.removeItem(key);
   localStorage.removeItem(localKey);
   localStorage.removeItem(remoteKey);
 }
@@ -278,7 +280,11 @@ export function Discover() {
         </div>
       </article>
       {(local.posts.length > 0 || remote.posts.length > 0) && (
-        <Results local={local.posts} remote={remote.posts} />
+        <Results
+          key={w.profiles[0]?.id}
+          local={local.posts}
+          remote={remote.posts}
+        />
       )}
       {s.enabled &&
         s.last &&

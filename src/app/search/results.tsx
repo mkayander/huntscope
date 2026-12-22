@@ -21,9 +21,13 @@ const defaults: Filters = {
   remote: false,
   result: "All",
 };
-function readFilters() {
+function readFilters(key: string) {
   try {
-    return schema.parse(JSON.parse(localStorage.getItem(filterKey) ?? "null"));
+    return schema.parse(
+      JSON.parse(
+        localStorage.getItem(key) ?? localStorage.getItem(filterKey) ?? "null",
+      ),
+    );
   } catch {
     return defaults;
   }
@@ -53,7 +57,18 @@ export function Results({
   remote: Vacancy[];
 }) {
   const { w, save } = useWorkspace();
-  const [filters, set] = useState(readFilters);
+  const key = filterKey + "." + JSON.stringify([w.id, w.profiles[0]?.id]);
+  const [filters, set] = useState(() => readFilters(key));
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(filterKey) !== null) {
+        localStorage.setItem(key, JSON.stringify(filters));
+        localStorage.removeItem(filterKey);
+      }
+    } catch {
+      /* Filters remain usable in memory */
+    }
+  }, [key, filters]);
   const [limit, more] = useState(15);
   const [feedback, tell] = useState("");
   const profile = w.profiles[0];
@@ -81,7 +96,7 @@ export function Results({
     set(next);
     more(15);
     try {
-      localStorage.setItem(filterKey, JSON.stringify(next));
+      localStorage.setItem(key, JSON.stringify(next));
     } catch {
       tell("Filters are temporary because site storage is unavailable.");
     }
@@ -92,7 +107,7 @@ export function Results({
       action === "dismiss" ? prompt("Reason for dismissal (optional)") : "";
     if (reason === null) return;
     const next = bookmark(w, v);
-    if (next === w) return;
+    if (!next.vacancies.some((item) => item.id === v.id)) return;
     const ok = await save(
       decide(next, {
         profileId: profile.id,

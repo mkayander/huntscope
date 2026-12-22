@@ -67,3 +67,31 @@ it("honors both retry header formats and conservative minimum delays", () => {
   ).toBe(120000);
   expect(retryAt(new FeedError("network"), 0)).toBe(60000);
 });
+it("resolves exact URLs to local IDs and shares applications but not decisions", () => {
+  const other = { ...w.profiles[0]!, id: "b" };
+  const a: Workspace = {
+    ...w,
+    profiles: [w.profiles[0]!, other],
+    vacancies: [{ ...job, id: "local", source: "manual", notes: "private" }],
+    decisions: [
+      { vacancyId: "local", profileId: "p", action: "dismiss", decidedAt: at },
+    ],
+  };
+  const b = { ...a, profiles: [other, w.profiles[0]!] };
+  expect(ranked(a, [job])).toEqual([]);
+  const rows = ranked(b, [job, { ...job, id: "another" }]);
+  expect(rows.map((r) => r.vacancy.id)).toEqual(["local"]);
+  expect(bookmark(b, rows[0]!.vacancy)).toBe(b);
+  expect(
+    ranked(
+      {
+        ...b,
+        applications: [
+          { vacancyId: "local", history: [{ status: "Applied", at }] },
+        ],
+      },
+      [job],
+    ),
+  ).toEqual([]);
+  expect(ranked(b, [job])).toHaveLength(1);
+});
