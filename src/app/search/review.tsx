@@ -12,6 +12,7 @@ import {
   decide,
   localDay,
   todayItems,
+  suggestedDate,
 } from "~/lib/job-search/actions";
 import type { FollowUp, Vacancy } from "~/lib/job-search/workspace";
 
@@ -24,8 +25,9 @@ function PersonalLabel({ v }: { v: Vacancy }) {
         onSubmit={(e) => {
           e.preventDefault();
           const label =
-            String(new FormData(e.currentTarget).get("label")).trim() ||
-            undefined;
+            (
+              e.currentTarget.elements.namedItem("label") as HTMLInputElement
+            ).value.trim() || undefined;
           if (label !== v.label)
             void save({
               ...w,
@@ -56,6 +58,7 @@ function PersonalLabel({ v }: { v: Vacancy }) {
 }
 function Reminder({ vacancyId, item }: { vacancyId: string; item?: FollowUp }) {
   const { w, save } = useWorkspace();
+  const suggested = suggestedDate(w, vacancyId, localDay(new Date()));
   function change(next: FollowUp) {
     void save({
       ...w,
@@ -79,6 +82,20 @@ function Reminder({ vacancyId, item }: { vacancyId: string; item?: FollowUp }) {
         <input type="date" name="due" required defaultValue={item?.due} />
       </label>
       <div className="flex flex-wrap gap-2">
+        {suggested && (
+          <button
+            type="button"
+            onClick={(e) => {
+              const input = e.currentTarget.form!.elements.namedItem(
+                "due",
+              ) as HTMLInputElement;
+              input.value = suggested;
+              input.focus();
+            }}
+          >
+            Use suggested date · {suggested}
+          </button>
+        )}
         <button type="submit">{item ? "Reschedule" : "Schedule"}</button>
         {item && <Calendar item={item} />}
         {item && (

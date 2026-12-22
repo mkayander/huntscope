@@ -200,3 +200,37 @@ it("prioritizes contacts over active profile saves and hides applications", () =
       .saved,
   ).toEqual([]);
 });
+import { suggestedDate } from "./actions";
+it("suggests seven local days including month and DST changes only while actionable", () => {
+  const app = move(
+    w,
+    ["j"],
+    "Applied",
+    new Date(2026, 2, 4, 23, 30).toISOString(),
+  );
+  const day = "2026-03-11";
+  expect(suggestedDate(app, "j", day)).toBe(day);
+  expect(suggestedDate(app, "j", "2026-03-12")).toBeUndefined();
+  expect(
+    suggestedDate(
+      move(w, ["j"], "Applied", new Date(2026, 0, 31, 12).toISOString()),
+      "j",
+      "2026-01-31",
+    ),
+  ).toBe("2026-02-07");
+  for (const stage of ["Rejected", "Accepted", "Declined"] as const)
+    expect(
+      suggestedDate(move(app, ["j"], stage, at), "j", day),
+    ).toBeUndefined();
+  for (const completedAt of [undefined, at])
+    expect(
+      suggestedDate(
+        {
+          ...app,
+          followUps: [{ vacancyId: "j", id: "x", due: day, completedAt }],
+        },
+        "j",
+        day,
+      ),
+    ).toBeUndefined();
+});

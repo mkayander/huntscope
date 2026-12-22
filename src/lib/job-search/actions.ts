@@ -1,5 +1,5 @@
 import type { Workspace, Decision } from "./workspace";
-import { boardRows } from "./workflow";
+import { boardRows, currentStage, localDay } from "./workflow";
 import { matchVacancy } from "./matching";
 export function decide(w: Workspace, d: Decision): Workspace {
   return {
@@ -26,12 +26,19 @@ export function applied(
     ],
   };
 }
-export function localDay(date: Date) {
-  return [
-    date.getFullYear(),
-    String(date.getMonth() + 1).padStart(2, "0"),
-    String(date.getDate()).padStart(2, "0"),
-  ].join("-");
+export { localDay };
+export function suggestedDate(w: Workspace, id: string, today: string) {
+  const app = w.applications.find((a) => a.vacancyId === id);
+  if (
+    !app ||
+    ["Accepted", "Rejected", "Declined"].includes(currentStage(app)) ||
+    w.followUps.some((f) => f.vacancyId === id)
+  )
+    return;
+  const date = new Date(app.history[0]!.at);
+  date.setDate(date.getDate() + 7);
+  const day = localDay(date);
+  return day >= today ? day : undefined;
 }
 export function todayItems(w: Workspace, day: string) {
   const p = w.profiles[0];
