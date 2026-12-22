@@ -1,3 +1,10 @@
+# [1.6.0](https://github.com/mkayander/huntscope/compare/v1.5.0...v1.6.0) (2026-12-22)
+
+
+### Features
+
+* open Career Ops dashboards first and add one-prompt workspace setup ([#62](https://github.com/mkayander/huntscope/issues/62)) ([766343a](https://github.com/mkayander/huntscope/commit/766343a548161cdc12fb7313390985d49cab7e68)), closes [#53](https://github.com/mkayander/huntscope/issues/53) [#58](https://github.com/mkayander/huntscope/issues/58)
+
 # [1.5.0](https://github.com/mkayander/huntscope/compare/v1.4.0...v1.5.0) (2026-12-22)
 
 
