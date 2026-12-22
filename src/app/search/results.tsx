@@ -22,13 +22,24 @@ const defaults: Filters = {
   remote: false,
   result: "All",
 };
+function profileFilterKey(workspace: string, profile?: string) {
+  return filterKey + "." + JSON.stringify([workspace, profile]);
+}
+export function migrateFilters(workspace: string, profile: string) {
+  try {
+    const key = profileFilterKey(workspace, profile);
+    const legacy = localStorage.getItem(filterKey);
+    if (legacy !== null) {
+      if (localStorage.getItem(key) === null) localStorage.setItem(key, legacy);
+      localStorage.removeItem(filterKey);
+    }
+  } catch {
+    /* Storage may be disabled. Keep in-memory filters available. */
+  }
+}
 function readFilters(key: string) {
   try {
-    return schema.parse(
-      JSON.parse(
-        localStorage.getItem(key) ?? localStorage.getItem(filterKey) ?? "null",
-      ),
-    );
+    return schema.parse(JSON.parse(localStorage.getItem(key) ?? "null"));
   } catch {
     return defaults;
   }
@@ -57,19 +68,9 @@ export function Results({
   local: Vacancy[];
   remote: Vacancy[];
 }) {
-  const { w, save } = useWorkspace();
-  const key = filterKey + "." + JSON.stringify([w.id, w.profiles[0]?.id]);
+  const { w, save, undo } = useWorkspace();
+  const key = profileFilterKey(w.id, w.profiles[0]?.id);
   const [filters, set] = useState(() => readFilters(key));
-  useEffect(() => {
-    try {
-      if (localStorage.getItem(filterKey) !== null) {
-        localStorage.setItem(key, JSON.stringify(filters));
-        localStorage.removeItem(filterKey);
-      }
-    } catch {
-      /* Filters remain usable in memory */
-    }
-  }, [key, filters]);
   const [limit, more] = useState(15);
   const [feedback, tell] = useState("");
   const [focused, mode] = useState(false);
@@ -115,7 +116,7 @@ export function Results({
   const restored =
     last !== undefined && rows.some((r) => r.vacancy.id === last);
   function focusPanel() {
-    requestAnimationFrame(() => panel.current?.focus());
+    panel.current?.focus();
   }
   useEffect(() => {
     if (focused && restored) focusPanel();
@@ -235,12 +236,15 @@ export function Results({
             >
               Next
             </button>
+            {last && !restored && undo && (
+              <button onClick={() => void undo()}>Undo decision</button>
+            )}
           </>
         )}
       </div>
       <div
         ref={panel}
-        tabIndex={focused ? 0 : undefined}
+        tabIndex={focused ? 0 : -1}
         role="region"
         aria-label="Review queue"
         className="scroll-mt-4 rounded-xl"

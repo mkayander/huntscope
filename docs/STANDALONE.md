@@ -1,19 +1,22 @@
 # Standalone search
 
-Choose **Start or resume search**. Your data lives in this browser on this site. Export a private JSON backup before clearing site data or switching browsers. **Try demo** opens a disposable workspace.
+Choose **Start or resume search**. A new search opens Profile. With an existing profile you return to Today. You can always edit your search from Profile. Your data lives in this browser on this site. Export a private JSON backup before clearing site data or switching browsers. **Try demo** opens a disposable workspace.
 
 1. Enter role aliases separated by commas. Leave optional filters blank when unsure. Save the profile.
 2. Use **Add vacancy** for one post or **CSV import** for a UTF-8 comma-separated file. A link alone can be completed later using **Edit details**. Paste the description to check keywords.
 3. Preview rows and confirm the import. Exact repeats are skipped. Select **Keep separately** for distinct jobs flagged as similar.
 4. In **Review**, check the evidence. Save or dismiss the job. After applying separately, choose **Mark applied**. Schedule a follow-up.
-5. **Today** shows due contacts first, then matches without decisions or applications. Complete or reschedule a contact there.
+5. **Today** shows due contacts first, then saved vacancies awaiting applications and undecided matches. Complete or reschedule a contact there. The Discovery count covers loaded feeds before filters. An unavailable feed may be waiting for its refresh time.
 
 ## Daily workflow
 
 - Use **New profile** for another search. Switching **Active profile** changes scoring and save or dismiss decisions. Applications, personal notes and follow-ups are shared across profiles.
-- **Discover** combines enabled feeds. Search for several words together, narrow by location, remote status, source or match, and use **Clear filters** to start over. Filters stay in this browser outside the backup. Check the posting date and source cooldown before refreshing.
+- **Discover** combines enabled feeds. Search for several words together, narrow by location, remote status, source or match, and use **Clear filters** to start over. Filters stay in this browser per profile outside the backup. Existing filters move to the active profile on upgrade. Provider cooldowns are shared. Check the posting date and source cooldown before refreshing.
 - Fit shows the percentage of positive criteria met, including preferences. A hard exclusion gives zero. Use excluded terms or exact company names in Profile. Check the evidence before applying.
-- Exact repeats collapse and similar postings are flagged for comparison. Saving or dismissing a result keeps a reference in Review, so the link leaves Discover across profiles. Open Review to change the decision or add details. Provider descriptions stay out of the backup.
+- Exact repeats collapse and similar postings are flagged for comparison. Saving or dismissing a result keeps a reference in Review, so the link leaves Discover for the active profile. It can still appear in another profile until you record an application. Open Review to change the decision or add details. Provider descriptions stay out of the backup.
+- Use **Start focused review** in Discover for one job at a time. Focus the review queue and use J for next, K for previous, S to save or D to dismiss. Shortcuts pause when typing or focusing controls. On touch screens use Previous, Next, Save or Dismiss. Open **Dismiss with a reason** to record a reason in the same step. Undo restores the card.
+- For a link without a title, open **Add personal label** in Review. Your label appears in Today, Review and Board across profiles. It never affects scoring. Clear the label and save to remove it.
+- After recording an application, open **Add follow-up**. The suggested date is seven local calendar days after the initial application. Choose it or enter another date and press **Schedule** to confirm. Past suggestions, closed applications and jobs with previous reminders are skipped. You can still schedule manually.
 - In **Board**, use **Jump to column** or scroll sideways. Change **Stage** on a card or select several jobs and move them together. Moving a saved job to any application stage records an application locally. Apply on the employer site yourself. Expand the timeline to see changes.
 - **Undo last change** reverses one workspace edit during the current session, including a bulk move. Export before reset or restore. Neither operation can be undone.
 - Today and Board count the first recorded application stage, first Interview and first Offer per vacancy, plus completed follow-ups. The seven-day window includes today and six previous local calendar days.

@@ -11,6 +11,7 @@ import "./search.css";
 type Session = {
   w: Workspace;
   base: string;
+  undo?: () => Promise<boolean>;
   save: (next: Workspace | null) => Promise<boolean>;
 };
 const Context = createContext<Session | null>(null);
@@ -193,7 +194,14 @@ export function Shell({
           </p>
         )}
         {w ? (
-          <Context.Provider value={{ w, base, save }}>
+          <Context.Provider
+            value={{
+              w,
+              base,
+              save,
+              undo: previous ? () => save(previous, true) : undefined,
+            }}
+          >
             <fieldset disabled={busy} className="min-w-0">
               <DiscoveryProvider>{children}</DiscoveryProvider>
             </fieldset>

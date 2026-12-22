@@ -1,3 +1,5 @@
+import type { Workspace, Vacancy, Application } from "./workspace";
+
 export function localDay(date: Date) {
   return [
     date.getFullYear(),
@@ -5,8 +7,6 @@ export function localDay(date: Date) {
     String(date.getDate()).padStart(2, "0"),
   ].join("-");
 }
-
-import type { Workspace, Vacancy, Application } from "./workspace";
 
 export const stages = [
   "Applied",

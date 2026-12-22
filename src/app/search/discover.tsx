@@ -8,7 +8,7 @@ import {
   useRef,
 } from "react";
 import { fetchRemote } from "~/lib/job-search/sources/remotive";
-import { Countdown, Results, filterKey } from "./results";
+import { Countdown, Results, filterKey, migrateFilters } from "./results";
 import Link from "next/link";
 import type { Vacancy } from "~/lib/job-search/workspace";
 import { fetchArbeitnow, FeedError } from "~/lib/job-search/sources/arbeitnow";
@@ -158,6 +158,11 @@ function useFeed(remote: boolean) {
   return { state, posts, loaded, busy, message, refresh };
 }
 export function DiscoveryProvider({ children }: { children: React.ReactNode }) {
+  const { w, base } = useWorkspace();
+  const profile = w.profiles[0]?.id;
+  useEffect(() => {
+    if (base === "/search/local" && profile) migrateFilters(w.id, profile);
+  }, [w.id, profile, base]);
   const value = { local: useFeed(false), remote: useFeed(true) };
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
