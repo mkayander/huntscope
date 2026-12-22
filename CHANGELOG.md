@@ -1,3 +1,10 @@
+# [1.5.0](https://github.com/mkayander/huntscope/compare/v1.4.0...v1.5.0) (2026-12-22)
+
+
+### Features
+
+* personalize Today and speed up daily job review ([#51](https://github.com/mkayander/huntscope/issues/51)) ([8cfa861](https://github.com/mkayander/huntscope/commit/8cfa8617c36b7577d8cae3abb37334780b8d1998)), closes [#44](https://github.com/mkayander/huntscope/issues/44) [#45](https://github.com/mkayander/huntscope/issues/45) [#46](https://github.com/mkayander/huntscope/issues/46) [#47](https://github.com/mkayander/huntscope/issues/47) [#48](https://github.com/mkayander/huntscope/issues/48) [#49](https://github.com/mkayander/huntscope/issues/49)
+
 # [1.4.0](https://github.com/mkayander/huntscope/compare/v1.3.1...v1.4.0) (2026-12-21)
 
 
