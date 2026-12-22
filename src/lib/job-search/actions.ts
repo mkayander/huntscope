@@ -1,4 +1,5 @@
 import type { Workspace, Decision } from "./workspace";
+import { boardRows } from "./workflow";
 import { matchVacancy } from "./matching";
 export function decide(w: Workspace, d: Decision): Workspace {
   return {
@@ -38,12 +39,21 @@ export function todayItems(w: Workspace, day: string) {
     ...w.decisions.filter((d) => d.profileId === p?.id).map((d) => d.vacancyId),
     ...w.applications.map((a) => a.vacancyId),
   ]);
+  const due = w.followUps
+    .filter((f) => !f.completedAt && f.due <= day)
+    .sort((a, b) => a.due.localeCompare(b.due));
+  const scheduled = new Set(due.map((f) => f.vacancyId));
   return {
-    due: w.followUps
-      .filter((f) => !f.completedAt && f.due <= day)
-      .sort((a, b) => a.due.localeCompare(b.due)),
+    due,
+    saved: boardRows(w)
+      .filter((r) => !r.app && !scheduled.has(r.v.id))
+      .map((r) => r.v),
     newMatches: w.vacancies.filter(
-      (v) => p && !seen.has(v.id) && matchVacancy(p, v).result === "Match",
+      (v) =>
+        p &&
+        !scheduled.has(v.id) &&
+        !seen.has(v.id) &&
+        matchVacancy(p, v).result === "Match",
     ),
   };
 }

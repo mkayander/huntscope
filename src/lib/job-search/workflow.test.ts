@@ -184,3 +184,19 @@ it("keeps labels private to the display and validates backups", () => {
     }).success,
   ).toBe(false);
 });
+import { todayItems } from "./actions";
+it("prioritizes contacts over active profile saves and hides applications", () => {
+  const day = "2026-03-08";
+  expect(todayItems(w, day).saved).toEqual([job]);
+  expect(
+    todayItems(
+      { ...w, followUps: [{ vacancyId: "j", id: "a", due: day }] },
+      day,
+    ).saved,
+  ).toEqual([]);
+  expect(todayItems(move(w, ["j"], "Interview", at), day).saved).toEqual([]);
+  expect(
+    todayItems({ ...w, profiles: [{ ...profile, id: "b" }, profile] }, day)
+      .saved,
+  ).toEqual([]);
+});

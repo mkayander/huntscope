@@ -1,3 +1,5 @@
+import { useDiscovery } from "./discover";
+import { ranked } from "~/lib/job-search/sources/discovery";
 import { Notes, Progress } from "./board";
 import { currentStage, jobName } from "~/lib/job-search/workflow";
 import { Calendar, Draft } from "./application-tools";
@@ -247,6 +249,7 @@ export function Review() {
 }
 export function Today() {
   const { w, base } = useWorkspace();
+  const { local, remote } = useDiscovery();
   const [day, set] = useState("");
   useEffect(() => {
     const tick = () => set(localDay(new Date()));
@@ -259,7 +262,18 @@ export function Today() {
     };
   }, []);
   if (!day) return null;
-  const { due, newMatches } = todayItems(w, day);
+  const { due, saved, newMatches } = todayItems(w, day);
+  const feeds = [local, remote].filter((f) => f.state.enabled);
+  const known = new Set([
+    ...due.map((f) => f.vacancyId),
+    ...newMatches.map((v) => v.id),
+  ]);
+  const matches = ranked(
+    w,
+    feeds.flatMap((f) => f.posts),
+  ).filter((r) => r.match.result === "Match" && !known.has(r.vacancy.id));
+  const unavailable = feeds.some((f) => !f.loaded || f.state.error);
+
   function link(v: Vacancy) {
     return (
       <Link
@@ -272,23 +286,33 @@ export function Today() {
   }
   return (
     <>
-      <Progress />
-      <h2 className="my-4 text-xl">Contacts due · {due.length}</h2>
+      <h2 className="my-4 text-xl">
+        Contacts due · {new Set(due.map((f) => f.vacancyId)).size}
+      </h2>
       {!due.length && <p>No follow-ups due.</p>}
-      {due.map((f) => {
-        const v = w.vacancies.find((v) => v.id === f.vacancyId);
-        return (
-          v && (
-            <article key={f.id}>
-              {link(v)}
-              <strong>
-                {f.due < day ? "Overdue" : "Due today"} · {f.due}
-              </strong>
-              <Reminder vacancyId={v.id} item={f} />
-            </article>
-          )
-        );
-      })}
+      {due
+        .filter(
+          (f, i) => due.findIndex((x) => x.vacancyId === f.vacancyId) === i,
+        )
+        .map((f) => {
+          const v = w.vacancies.find((v) => v.id === f.vacancyId);
+          return (
+            v && (
+              <article key={f.id}>
+                {link(v)}
+                <strong>
+                  {f.due < day ? "Overdue" : "Due today"} · {f.due}
+                </strong>
+                <Reminder vacancyId={v.id} item={f} />
+              </article>
+            )
+          );
+        })}
+      <h2 className="my-4 text-xl">Saved to pursue · {saved.length}</h2>
+      {saved.map((v) => (
+        <article key={v.id}>{link(v)}</article>
+      ))}
+      {!saved.length && <p>No saved jobs waiting for an application.</p>}
       <h2 className="my-4 text-xl">New matches · {newMatches.length}</h2>
       {!newMatches.length && (
         <Link href={base + "/review"}>
@@ -298,6 +322,33 @@ export function Today() {
       {newMatches.map((v) => (
         <article key={v.id}>{link(v)}</article>
       ))}
+      {base === "/search/local" && (
+        <article className="mt-4">
+          <h2 className="text-xl">Discovery</h2>
+          {!feeds.length ? (
+            <p>Enable a source to find more jobs.</p>
+          ) : (
+            <>
+              {feeds.some((f) => f.loaded) && (
+                <p>Matches in loaded feeds · {matches.length}</p>
+              )}
+              {unavailable && (
+                <p>
+                  {feeds.some((f) => f.busy)
+                    ? "Checking sources…"
+                    : "Some feeds are unavailable. Check refresh times in Discover."}
+                </p>
+              )}
+            </>
+          )}
+          <Link className="underline" href={base + "/discover"}>
+            Open Discover →
+          </Link>
+        </article>
+      )}
+      <div className="mt-6">
+        <Progress />
+      </div>
     </>
   );
 }

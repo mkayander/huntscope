@@ -48,6 +48,7 @@ function useFeed(remote: boolean) {
   const interval = remote ? 21600000 : 60000;
   const { w, base } = useWorkspace();
   const [state, set] = useState(initial);
+  const [loaded, markLoaded] = useState(false);
   const [posts, show] = useState<Vacancy[]>([]);
   const [busy, lock] = useState(false);
   const [message, tell] = useState("");
@@ -76,6 +77,7 @@ function useFeed(remote: boolean) {
           if (action === "pause") {
             write({ ...current, enabled: false });
             show([]);
+            markLoaded(false);
             return;
           }
           const s =
@@ -106,6 +108,7 @@ function useFeed(remote: boolean) {
               rejected: result.rejected.length,
             });
             show(result.vacancies);
+            markLoaded(true);
           } catch (e) {
             if (!active.current || !read(key).enabled) return;
             const error = e instanceof FeedError ? e.kind : "unexpected";
@@ -133,7 +136,10 @@ function useFeed(remote: boolean) {
       try {
         const s = read(key);
         set(s);
-        if (!s.enabled) show([]);
+        if (!s.enabled) {
+          show([]);
+          markLoaded(false);
+        }
       } catch {
         tell("Allow site storage to use discovery.");
       }
@@ -149,11 +155,14 @@ function useFeed(remote: boolean) {
       window.removeEventListener("storage", changed);
     };
   }, [base, ready, key]);
-  return { state, posts, busy, message, refresh };
+  return { state, posts, loaded, busy, message, refresh };
 }
 export function DiscoveryProvider({ children }: { children: React.ReactNode }) {
   const value = { local: useFeed(false), remote: useFeed(true) };
   return <Context.Provider value={value}>{children}</Context.Provider>;
+}
+export function useDiscovery() {
+  return useContext(Context)!;
 }
 export function Discover() {
   const { w, base } = useWorkspace();
