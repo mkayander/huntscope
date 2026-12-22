@@ -168,3 +168,19 @@ describe("Daily workflow", () => {
       });
   });
 });
+it("keeps labels private to the display and validates backups", () => {
+  const link = { ...job, title: undefined, url: "https://example.org/a" };
+  const labeled = { ...link, label: "Designer" };
+  expect(matchVacancy(profile, labeled)).toEqual(matchVacancy(profile, link));
+  expect(
+    workspaceSchema.parse(
+      JSON.parse(JSON.stringify({ ...w, vacancies: [labeled] })),
+    ).vacancies[0]?.label,
+  ).toBe("Designer");
+  expect(
+    workspaceSchema.safeParse({
+      ...w,
+      vacancies: [{ ...link, label: " ".repeat(2) }],
+    }).success,
+  ).toBe(false);
+});

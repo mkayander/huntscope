@@ -1,5 +1,5 @@
 import { Notes, Progress } from "./board";
-import { currentStage } from "~/lib/job-search/workflow";
+import { currentStage, jobName } from "~/lib/job-search/workflow";
 import { Calendar, Draft } from "./application-tools";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -13,8 +13,45 @@ import {
 } from "~/lib/job-search/actions";
 import type { FollowUp, Vacancy } from "~/lib/job-search/workspace";
 
-const label = (v: Vacancy) =>
-  [v.title ?? v.url ?? v.description, v.company].filter(Boolean).join(" · ");
+function PersonalLabel({ v }: { v: Vacancy }) {
+  const { w, save } = useWorkspace();
+  return (
+    <details>
+      <summary>{v.label ? "Edit" : "Add"} personal label</summary>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          const label =
+            String(new FormData(e.currentTarget).get("label")).trim() ||
+            undefined;
+          if (label !== v.label)
+            void save({
+              ...w,
+              vacancies: w.vacancies.map((item) =>
+                item.id === v.id ? { ...item, label } : item,
+              ),
+            });
+        }}
+      >
+        <label>
+          Personal label
+          <input
+            key={v.label ?? ""}
+            name="label"
+            maxLength={100}
+            defaultValue={v.label}
+            placeholder="e.g. Studio designer"
+          />
+        </label>
+        <small>
+          Leave blank to remove. Labels are included in backups and do not
+          affect matching.
+        </small>
+        <button type="submit">Save label</button>
+      </form>
+    </details>
+  );
+}
 function Reminder({ vacancyId, item }: { vacancyId: string; item?: FollowUp }) {
   const { w, save } = useWorkspace();
   function change(next: FollowUp) {
@@ -96,7 +133,8 @@ export function Review() {
               );
               return (
                 <article id={"job-" + v.id} key={v.id}>
-                  <h3 className="text-xl font-semibold">{label(v)}</h3>
+                  <h3 className="text-xl font-semibold">{jobName(v)}</h3>
+                  {v.url && !v.title && <PersonalLabel v={v} />}
                   {v.url && (
                     <a
                       href={v.url}
@@ -228,7 +266,7 @@ export function Today() {
         className="underline"
         href={base + "/review#job-" + encodeURIComponent(v.id)}
       >
-        {label(v)} →
+        {jobName(v)} →
       </Link>
     );
   }

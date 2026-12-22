@@ -87,4 +87,9 @@ export function activity(w: Workspace, day: string) {
   ];
 }
 export const jobName = (v: Vacancy) =>
-  [v.title ?? v.url ?? v.description, v.company].filter(Boolean).join(" · ");
+  [
+    v.label ?? v.title ?? (v.url ? v.source + " · " + v.url : v.description),
+    v.company,
+  ]
+    .filter(Boolean)
+    .join(" · ");
