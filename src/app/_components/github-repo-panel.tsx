@@ -1,4 +1,5 @@
 "use client";
+import { AuthButton } from "./auth-button";
 
 import { ButtonLoadingIcon } from "~/app/_components/button-loading-icon";
 import { DataPreview } from "~/app/_components/data-preview";
@@ -126,7 +127,7 @@ function GitHubRepoSignedOut({
     <PanelDescriptionSlot variant="landing">
       {!githubConfigured ? (
         <p className="text-sm text-white/70">
-          GitHub cloud sync is not configured for this deployment. Use a local
+          GitHub access is not configured for this deployment. Use a local
           folder instead.
         </p>
       ) : (
@@ -188,7 +189,7 @@ function GitHubRepoSignedIn() {
     return (
       <PanelDescriptionSlot variant="landing">
         <p className="text-sm text-white/70">
-          GitHub cloud sync is not configured for this deployment.
+          GitHub access is not configured for this deployment.
         </p>
       </PanelDescriptionSlot>
     );
@@ -229,6 +230,7 @@ export function GitHubRepoPanel({
       ) : (
         <GitHubRepoSignedOut githubConfigured={githubConfigured} />
       )}
+      {githubConfigured && <AuthButton />}
     </PanelSection>
   );
 }

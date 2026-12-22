@@ -9,7 +9,7 @@ export function DataSourcePanel({
   githubConfigured: boolean;
 }) {
   return (
-    <div className="flex w-full max-w-3xl flex-col gap-6">
+    <div className="grid w-full max-w-4xl min-w-0 grid-cols-1 gap-5 md:grid-cols-2">
       <LocalRepoPanel variant="landing" />
       <GitHubRepoPanel githubConfigured={githubConfigured} />
     </div>

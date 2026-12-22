@@ -1,8 +1,16 @@
 # Huntscope
 
-Use Huntscope to find jobs, compare them against your profiles and track applications in your browser without signing in. [Open Discover](https://huntscope.vercel.app/search/local/discover) or read the [standalone search guide](./docs/STANDALONE.md).
+[Open Huntscope](https://huntscope.vercel.app) to see your existing Career Ops applications, scores and pipeline. Open the **data folder** in desktop Chrome or Edge without signing in. For GitHub, sign in and authorize the GitHub App on the selected repository. GitHub reads pass through the Huntscope server. The integration is read-only.
 
-For the career-ops dashboard, connect a GitHub repository via the GitHub App, or open a local folder in the browser to explore career-ops data without signing in.
+## Keep data across agent sessions
+
+Choose **Copy setup prompt** on the homepage. Paste it into a coding agent with Git, Node 24, npm and authenticated GitHub CLI access. The [pinned setup guide](https://raw.githubusercontent.com/mkayander/huntscope/253bd66fbd562bb6fa5682cef32732bec8ac6369/SETUP.md) covers a new private workspace, a fresh clone, migration from inline storage and the cloud path. If your cloud environment needs a repository first, create an empty **private** GitHub repository and open its checkout. If it requires an initial commit, initialize locally first.
+
+The [starter branch](https://github.com/mkayander/huntscope/tree/workspace-template) has an independent history. Never fork the public repo for personal data. The installer uses a separate private origin. It checks visibility and asks the agent to obtain your approval for uploads. Review the selected files. Ignored documents and pending branch changes do not automatically follow you between machines. Career Ops handles personalization and job search.
+
+## Browser-only search
+
+Use the separate [standalone search](./docs/STANDALONE.md) to compare jobs and track applications in this browser without signing in. Its backup is independent of the Career Ops folder.
 
 See the [proposed development strategy (RU)](./docs/STRATEGY.ru.md) for the path to standalone job-search automation.
 

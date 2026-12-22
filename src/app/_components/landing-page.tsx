@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { AuthButton } from "~/app/_components/auth-button";
+import { WorkspaceSetup } from "./workspace-setup";
 import { DataSourcePanel } from "~/app/_components/data-source-panel";
 import {
   LandingBackgroundCanvas,
@@ -26,17 +26,17 @@ export function LandingPage({ githubConfigured }: LandingPageProps) {
           <div className="flex flex-col items-center gap-4 text-center">
             <HuntscopeWordmark />
 
-            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
               Your Career Ops dashboard
-            </h1>
+            </h2>
             <p className="max-w-xl text-white/75">
               See applications, scores and pipeline activity directly from your
               existing files.
             </p>
           </div>
           <DataSourcePanel githubConfigured={githubConfigured} />
-          {githubConfigured && <AuthButton />}
-          <div className="flex w-full max-w-3xl flex-wrap items-center justify-center gap-4 border-t border-white/15 pt-6 text-sm">
+          <WorkspaceSetup />
+          <div className="flex w-full max-w-4xl flex-wrap items-center justify-center gap-4 border-t border-white/15 pt-6 text-sm">
             <span className="text-white/70">Prefer a browser-only search?</span>
             <Link
               className="underline underline-offset-4"

@@ -118,7 +118,9 @@ export function AuthButton({ variant = "landing" }: AuthButtonProps) {
           className="flex min-h-10 w-full items-center justify-center text-center text-2xl text-white"
           aria-live="polite"
         >
-          <p>Logged in as {displayUserLabel}</p>
+          <p>
+            Logged in as <span className="break-all">{displayUserLabel}</span>
+          </p>
         </div>
       ) : null}
 
