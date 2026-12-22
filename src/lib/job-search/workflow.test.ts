@@ -168,3 +168,69 @@ describe("Daily workflow", () => {
       });
   });
 });
+it("keeps labels private to the display and validates backups", () => {
+  const link = { ...job, title: undefined, url: "https://example.org/a" };
+  const labeled = { ...link, label: "Designer" };
+  expect(matchVacancy(profile, labeled)).toEqual(matchVacancy(profile, link));
+  expect(
+    workspaceSchema.parse(
+      JSON.parse(JSON.stringify({ ...w, vacancies: [labeled] })),
+    ).vacancies[0]?.label,
+  ).toBe("Designer");
+  expect(
+    workspaceSchema.safeParse({
+      ...w,
+      vacancies: [{ ...link, label: " ".repeat(2) }],
+    }).success,
+  ).toBe(false);
+});
+import { todayItems } from "./actions";
+it("prioritizes contacts over active profile saves and hides applications", () => {
+  const day = "2026-03-08";
+  expect(todayItems(w, day).saved).toEqual([job]);
+  expect(
+    todayItems(
+      { ...w, followUps: [{ vacancyId: "j", id: "a", due: day }] },
+      day,
+    ).saved,
+  ).toEqual([]);
+  expect(todayItems(move(w, ["j"], "Interview", at), day).saved).toEqual([]);
+  expect(
+    todayItems({ ...w, profiles: [{ ...profile, id: "b" }, profile] }, day)
+      .saved,
+  ).toEqual([]);
+});
+import { suggestedDate } from "./actions";
+it("suggests seven local days including month and DST changes only while actionable", () => {
+  const app = move(
+    w,
+    ["j"],
+    "Applied",
+    new Date(2026, 2, 4, 23, 30).toISOString(),
+  );
+  const day = "2026-03-11";
+  expect(suggestedDate(app, "j", day)).toBe(day);
+  expect(suggestedDate(app, "j", "2026-03-12")).toBeUndefined();
+  expect(
+    suggestedDate(
+      move(w, ["j"], "Applied", new Date(2026, 0, 31, 12).toISOString()),
+      "j",
+      "2026-01-31",
+    ),
+  ).toBe("2026-02-07");
+  for (const stage of ["Rejected", "Accepted", "Declined"] as const)
+    expect(
+      suggestedDate(move(app, ["j"], stage, at), "j", day),
+    ).toBeUndefined();
+  for (const completedAt of [undefined, at])
+    expect(
+      suggestedDate(
+        {
+          ...app,
+          followUps: [{ vacancyId: "j", id: "x", due: day, completedAt }],
+        },
+        "j",
+        day,
+      ),
+    ).toBeUndefined();
+});

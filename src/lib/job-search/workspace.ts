@@ -32,6 +32,7 @@ export const vacancySchema = z
     region: text.optional(),
     mode: mode.optional(),
     pay: pay.optional(),
+    label: z.string().trim().min(1).max(100).optional(),
     notes: z.string().optional(),
     publishedAt: instant.optional(),
     discoveredAt: instant,

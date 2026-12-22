@@ -240,5 +240,5 @@ it("uses the local date and sorts overdue contacts before today", () => {
     "07",
     "08",
   ]);
-  expect(todayItems(w, day)).toEqual({ due: [], newMatches: [] });
+  expect(todayItems(w, day)).toEqual({ due: [], saved: [], newMatches: [] });
 });

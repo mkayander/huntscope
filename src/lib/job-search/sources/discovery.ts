@@ -32,8 +32,28 @@ export function ranked(w: Workspace, posts: Vacancy[]) {
   const profile = w.profiles[0];
   if (!profile) return [];
   const order = { Match: 0, Review: 1, Exclude: 2 };
-  return batch(w, posts, [])
-    .available.map((row) => ({
+  const hidden = new Set([
+    ...w.decisions
+      .filter((d) => d.profileId === profile.id)
+      .map((d) => d.vacancyId),
+    ...w.applications.map((a) => a.vacancyId),
+  ]);
+  const stored = new Set(w.vacancies.map((v) => v.id));
+  const listed = new Set<string>();
+  return previewBatch(w.vacancies, posts)
+    .flatMap((row) => {
+      // Exact provider or URL matches reuse the existing workspace identity.
+      const id = row.kind === "duplicate" ? row.relatedId : row.vacancy.id;
+      if (
+        (row.kind === "duplicate" && !stored.has(id)) ||
+        listed.has(id) ||
+        (stored.has(id) && hidden.has(id))
+      )
+        return [];
+      listed.add(id);
+      return [{ ...row, vacancy: { ...row.vacancy, id } }];
+    })
+    .map((row) => ({
       ...row,
       match: matchVacancy(profile, row.vacancy),
     }))

@@ -1,5 +1,12 @@
-import { localDay } from "./actions";
 import type { Workspace, Vacancy, Application } from "./workspace";
+
+export function localDay(date: Date) {
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, "0"),
+    String(date.getDate()).padStart(2, "0"),
+  ].join("-");
+}
 
 export const stages = [
   "Applied",
@@ -87,4 +94,9 @@ export function activity(w: Workspace, day: string) {
   ];
 }
 export const jobName = (v: Vacancy) =>
-  [v.title ?? v.url ?? v.description, v.company].filter(Boolean).join(" · ");
+  [
+    v.label ?? v.title ?? (v.url ? v.source + " · " + v.url : v.description),
+    v.company,
+  ]
+    .filter(Boolean)
+    .join(" · ");

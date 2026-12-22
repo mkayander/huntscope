@@ -34,7 +34,7 @@ export function LandingPage({ githubConfigured }: LandingPageProps) {
             <div className="flex flex-wrap justify-center gap-3">
               <Link
                 className="rounded-full bg-white px-6 py-3 font-semibold text-black"
-                href="/search/local/profile"
+                href="/search/local/resume"
               >
                 Start or resume search
               </Link>

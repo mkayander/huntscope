@@ -8,7 +8,7 @@ import {
   useRef,
 } from "react";
 import { fetchRemote } from "~/lib/job-search/sources/remotive";
-import { Countdown, Results, filterKey } from "./results";
+import { Countdown, Results, filterKey, migrateFilters } from "./results";
 import Link from "next/link";
 import type { Vacancy } from "~/lib/job-search/workspace";
 import { fetchArbeitnow, FeedError } from "~/lib/job-search/sources/arbeitnow";
@@ -33,7 +33,9 @@ function read(key: string): State {
   return value ? (JSON.parse(value) as State) : initial;
 }
 export function clearDiscovery() {
-  localStorage.removeItem(filterKey);
+  for (const key of Object.keys(localStorage))
+    if (key === filterKey || key.startsWith(filterKey + "."))
+      localStorage.removeItem(key);
   localStorage.removeItem(localKey);
   localStorage.removeItem(remoteKey);
 }
@@ -46,6 +48,7 @@ function useFeed(remote: boolean) {
   const interval = remote ? 21600000 : 60000;
   const { w, base } = useWorkspace();
   const [state, set] = useState(initial);
+  const [loaded, markLoaded] = useState(false);
   const [posts, show] = useState<Vacancy[]>([]);
   const [busy, lock] = useState(false);
   const [message, tell] = useState("");
@@ -74,6 +77,7 @@ function useFeed(remote: boolean) {
           if (action === "pause") {
             write({ ...current, enabled: false });
             show([]);
+            markLoaded(false);
             return;
           }
           const s =
@@ -104,6 +108,7 @@ function useFeed(remote: boolean) {
               rejected: result.rejected.length,
             });
             show(result.vacancies);
+            markLoaded(true);
           } catch (e) {
             if (!active.current || !read(key).enabled) return;
             const error = e instanceof FeedError ? e.kind : "unexpected";
@@ -131,7 +136,10 @@ function useFeed(remote: boolean) {
       try {
         const s = read(key);
         set(s);
-        if (!s.enabled) show([]);
+        if (!s.enabled) {
+          show([]);
+          markLoaded(false);
+        }
       } catch {
         tell("Allow site storage to use discovery.");
       }
@@ -147,11 +155,19 @@ function useFeed(remote: boolean) {
       window.removeEventListener("storage", changed);
     };
   }, [base, ready, key]);
-  return { state, posts, busy, message, refresh };
+  return { state, posts, loaded, busy, message, refresh };
 }
 export function DiscoveryProvider({ children }: { children: React.ReactNode }) {
+  const { w, base } = useWorkspace();
+  const profile = w.profiles[0]?.id;
+  useEffect(() => {
+    if (base === "/search/local" && profile) migrateFilters(w.id, profile);
+  }, [w.id, profile, base]);
   const value = { local: useFeed(false), remote: useFeed(true) };
   return <Context.Provider value={value}>{children}</Context.Provider>;
+}
+export function useDiscovery() {
+  return useContext(Context)!;
 }
 export function Discover() {
   const { w, base } = useWorkspace();
@@ -278,7 +294,11 @@ export function Discover() {
         </div>
       </article>
       {(local.posts.length > 0 || remote.posts.length > 0) && (
-        <Results local={local.posts} remote={remote.posts} />
+        <Results
+          key={w.profiles[0]?.id}
+          local={local.posts}
+          remote={remote.posts}
+        />
       )}
       {s.enabled &&
         s.last &&
