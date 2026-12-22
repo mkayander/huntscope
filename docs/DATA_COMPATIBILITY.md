@@ -81,3 +81,11 @@ GitHub repository connections remain read-only.
 ## Standalone JSON backups
 
 Browser workspaces are separate from repository files. Existing version 1 backups still load. The first profile is active. Profile fields `name`, `blocked` and `excluded`, and vacancy fields `label`, `notes` and `publishedAt`, are optional. Older builds with strict validation may reject backups containing new fields. Keep an original export when changing versions. Personal labels and notes are included in plain text. Discovery feed caches and filter preferences are excluded.
+
+## Companion workspace checks
+
+Use the private parent folder containing data/applications.md. The ignored tooling checkout uses its own .career-ops-data marker pointing to the parent. Huntscope deliberately does not follow a marker outside the selected folder.
+
+For a new pin, compare the raw guide with the detached installer checkout and run its integration suite with TEST_UPSTREAM=1. Verify visibility, caller-selected origin, empty starter, restoration, repeat import, migration and the private save path. Record live and simulated checks separately. Keep released commits reachable from workspace-template.
+
+Run scripts/check-workspace.py with SITE and CHROMIUM as for the standalone tests. SYNTHETIC_DATA can point to the restored test's data folder. Never pass a personal data directory. This exercises the landing page, isolated browser filesystem, denied clipboard, manual copy, empty and populated trackers. Native launchers stay disabled until a real installed client has correctly prefilled the prompt without submitting it. Capture the client version, missing-handler fallback and exact prompt comparison before adding it to verifiedAgents.

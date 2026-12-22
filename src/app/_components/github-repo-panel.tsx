@@ -1,4 +1,5 @@
 "use client";
+import { AuthButton } from "./auth-button";
 
 import { ButtonLoadingIcon } from "~/app/_components/button-loading-icon";
 import { DataPreview } from "~/app/_components/data-preview";
@@ -126,13 +127,13 @@ function GitHubRepoSignedOut({
     <PanelDescriptionSlot variant="landing">
       {!githubConfigured ? (
         <p className="text-sm text-white/70">
-          GitHub cloud sync is not configured for this deployment. Use a local
+          GitHub access is not configured for this deployment. Use a local
           folder instead.
         </p>
       ) : (
         <p className="text-sm text-white/70">
-          Optional: sign in with GitHub below, then install the Huntscope GitHub
-          App on exactly one private repository.
+          Sign in below and grant access to one repository. Huntscope reads
+          files through its server with read-only GitHub access.
         </p>
       )}
     </PanelDescriptionSlot>
@@ -145,7 +146,7 @@ function GitHubRepoSignedInIdle() {
       <PanelDescriptionSlot variant="landing">
         <p className="text-sm text-white/70">
           Install the Huntscope GitHub App on one selected repository. Huntscope
-          only receives read-only access to the repo you pick.
+          reads the selected files through its server with read-only access.
         </p>
       </PanelDescriptionSlot>
       <PanelPrimaryActionSlot centered>
@@ -188,7 +189,7 @@ function GitHubRepoSignedIn() {
     return (
       <PanelDescriptionSlot variant="landing">
         <p className="text-sm text-white/70">
-          GitHub cloud sync is not configured for this deployment.
+          GitHub access is not configured for this deployment.
         </p>
       </PanelDescriptionSlot>
     );
@@ -200,6 +201,9 @@ function GitHubRepoSignedIn() {
 
   return (
     <>
+      {error && (
+        <p role="alert">Check your GitHub App access or open a local folder.</p>
+      )}
       <GitHubInstallationHealthCheckError message={errorMessage} />
       <GitHubRepoSignedInIdle />
     </>
@@ -226,6 +230,7 @@ export function GitHubRepoPanel({
       ) : (
         <GitHubRepoSignedOut githubConfigured={githubConfigured} />
       )}
+      {githubConfigured && <AuthButton />}
     </PanelSection>
   );
 }
