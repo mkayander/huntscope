@@ -67,6 +67,20 @@ export function WorkspaceSetup() {
           Open in {agent}
         </a>
       ))}
+      <p className="text-sm leading-6 text-white/80">
+        Need a repository for your cloud agent?{" "}
+        <a
+          className="font-medium text-teal-200 underline underline-offset-4"
+          href="https://github.com/mkayander/career-ops-data-template/generate"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Create private workspace
+        </a>{" "}
+        on GitHub. Select <strong>Private</strong> before creating it, then open
+        the new repository in your agent and paste the prompt. To keep data on
+        this device, use Open local folder instead.
+      </p>
       <details ref={details} className="mt-3 text-sm text-white/80">
         <summary className="cursor-pointer underline-offset-4 hover:underline">
           Review prompt and cloud setup
@@ -79,18 +93,9 @@ export function WorkspaceSetup() {
           className="my-4 block h-44 w-full rounded-lg border border-white/20 bg-black/40 p-3 font-mono text-xs leading-5 text-white"
         />
         <p>
-          Use a trusted environment with Git, Node 24 and GitHub CLI. If your
-          cloud agent needs a repository first,{" "}
-          <a
-            className="underline"
-            href="https://github.com/new"
-            target="_blank"
-            rel="noreferrer"
-          >
-            create an empty private repository
-          </a>{" "}
-          without a README, then open it in your agent and paste the prompt. If
-          an initial commit is required, run setup locally first.
+          Use Git, Node 24, npm and authenticated GitHub CLI in a trusted
+          environment. For an existing private workspace, open its checkout and
+          paste the same prompt to restore it.
         </p>
         <a
           href={setupGuide}

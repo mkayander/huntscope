@@ -75,6 +75,13 @@ def run(browser, options, case):
         field=page.get_by_label("Setup prompt",exact=True)
         expect(field).to_be_visible()
         link=page.get_by_text("Inspect the pinned setup guide",exact=False).get_attribute("href")
+        template="mkayander/career-ops-data-template"
+        create=page.get_by_role("link", name="Create private workspace")
+        expect(create).to_be_visible()
+        expect(create).to_have_attribute("href",f"https://github.com/{template}/generate")
+        expect(page.get_by_text("Private", exact=True).first).to_be_visible()
+        assert link.startswith(f"https://raw.githubusercontent.com/{template}/")
+        assert f"https://github.com/{template}.git" in field.input_value()
         assert link in field.input_value() and "/main/" not in link
         if case=="desktop":
             assert page.evaluate("navigator.clipboard.readText()")==field.input_value()
