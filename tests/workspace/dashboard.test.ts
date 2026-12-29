@@ -6,6 +6,7 @@ import { chromium, type Browser, type Page } from "playwright";
 import { beforeAll, expect, it, vi } from "vitest";
 import { DATA_SOURCE_PREFERENCE_KEY } from "~/lib/career-ops/data-source";
 import type { FileSystemHandlePermissionMixin } from "~/lib/local-repo/file-system-types";
+import { setupPrompt } from "~/lib/career-ops/setup";
 import { appRouter } from "~/server/api/root";
 import { createTRPCContext } from "~/server/api/trpc";
 
@@ -313,7 +314,39 @@ for (const { source, width } of [
           },
           { data: files, width },
         );
+        if (!github) {
+          await page.addInitScript(() => {
+            Object.defineProperty(navigator, "clipboard", {
+              value: {
+                writeText: async () => {
+                  throw new DOMException("Denied", "NotAllowedError");
+                },
+              },
+            });
+          });
+        }
         await page.goto(origin);
+        if (!github) {
+          await page
+            .getByRole("button", { name: "Copy setup prompt" })
+            .press("Enter");
+          const field = page.getByLabel("Setup prompt", { exact: true });
+          await field.waitFor();
+          expect(await field.inputValue()).toBe(setupPrompt);
+          expect(
+            await field.evaluate(
+              (element: HTMLTextAreaElement) =>
+                document.activeElement === element &&
+                element.selectionStart === 0 &&
+                element.selectionEnd === element.value.length,
+            ),
+          ).toBe(true);
+          expect(
+            await page
+              .getByRole("link", { name: /^Open in (Codex|Cursor)$/ })
+              .count(),
+          ).toBe(0);
+        }
         let start = Date.now();
         if (github) {
           await page

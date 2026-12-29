@@ -118,8 +118,8 @@ export function LocalRepoPanel({ variant = "landing" }: LocalRepoPanelProps) {
           </>
         ) : (
           <p className="text-sm text-white/60">
-            Reading `data/applications.md`, `data/pipeline.md`, and `reports/`
-            from your career-ops project root. No GitHub sign-in is required.
+            Reading your Career Ops workspace on this device. No GitHub sign-in
+            is required.
           </p>
         )}
 
