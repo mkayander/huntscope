@@ -353,7 +353,7 @@ export function RepoSelector() {
                   Change installation
                 </GitHubInstallButton>
 
-                <p className="min-w-[12rem] text-sm text-white/70">
+                <p className="min-w-[12rem] text-sm wrap-anywhere text-white/70">
                   {selectedRepo ? (
                     <>
                       Active repo:{" "}

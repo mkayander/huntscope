@@ -73,7 +73,9 @@ export function OverviewStrip({
     <GlowPanel accent={DASHBOARD_SECTION_IDS.overview}>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h2 className="text-2xl font-semibold text-white">{repoFullName}</h2>
+          <h2 className="text-2xl font-semibold wrap-anywhere text-white">
+            {repoFullName}
+          </h2>
           <p className="mt-1 text-sm text-white/60">
             Command-center snapshot — counts, funnel, and recent activity from
             your repo. Use the Filters button or {getSearchShortcutLabel()} to

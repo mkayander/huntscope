@@ -44,8 +44,6 @@ function GitHubRepoConnected() {
     return <PanelDescriptionSkeleton centered />;
   }
 
-  const primaryRepository = connection.repositories[0];
-
   return (
     <div
       className={cn(
@@ -53,24 +51,23 @@ function GitHubRepoConnected() {
         CONNECTED_PANEL_WIDTH_CLASS,
       )}
     >
-      {connection.repositories.length > 1 ? (
-        <p className="text-center text-sm text-amber-200">
-          Multiple repositories were selected during install. Huntscope
-          currently reads from{" "}
-          {primaryRepository?.fullName ?? "the first repository"}.
+      {connection.repositories.length > 1 && preview ? (
+        <p className="text-center text-sm wrap-anywhere text-amber-200">
+          Previewing {preview.repositoryFullName}
         </p>
       ) : null}
 
       <div className="flex flex-col gap-1 text-center">
         <p className="text-xs text-white/50">
-          Connected repository
-          {connection.repositories.length === 1 ? "" : "ies"}
+          {connection.repositories.length === 1
+            ? "Connected repository"
+            : "Connected repositories"}
         </p>
         <ul className="space-y-1">
           {connection.repositories.map((repository) => (
             <li
               key={repository.id}
-              className="truncate font-mono text-sm text-white/90"
+              className="font-mono text-sm wrap-anywhere text-white/90"
             >
               {repository.fullName}
             </li>

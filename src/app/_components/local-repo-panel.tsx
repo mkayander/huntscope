@@ -51,7 +51,7 @@ export function LocalRepoPanel({ variant = "landing" }: LocalRepoPanelProps) {
       <PanelSection variant={variant}>
         <div className="flex flex-col gap-2">
           <h2 className={titleClassName}>Local Career Ops folder</h2>
-          <p className="font-mono text-sm text-white/80">
+          <p className="font-mono text-sm wrap-anywhere text-white/80">
             {state.preview.directoryName}
           </p>
           <p className="text-xs text-white/50">
@@ -184,14 +184,14 @@ export function LocalRepoPanel({ variant = "landing" }: LocalRepoPanelProps) {
             </p>
 
             {state.status === "permission-required" ? (
-              <p className="text-sm text-amber-200">
+              <p role="status" className="text-sm wrap-anywhere text-amber-200">
                 Permission is required to read {state.directoryName} again.
-                Click open folder to re-authorize.
+                Choose Open local folder to re-authorize.
               </p>
             ) : null}
 
             {state.status === "error" ? (
-              <p className="text-sm text-red-200">
+              <p role="alert" className="text-sm wrap-anywhere text-red-200">
                 {state.message} Choose the data folder or try another source.
               </p>
             ) : null}

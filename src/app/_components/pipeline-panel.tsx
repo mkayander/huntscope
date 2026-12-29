@@ -91,9 +91,7 @@ export function PipelinePanel({
                 "rounded-lg px-3 py-2 text-sm text-white/85",
               )}
             >
-              <span className="block overflow-hidden text-ellipsis whitespace-nowrap">
-                {entry}
-              </span>
+              <span className="block wrap-anywhere">{entry}</span>
             </li>
           ))}
         </ul>

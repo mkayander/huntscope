@@ -13,7 +13,12 @@ const files = Object.fromEntries(
     readFileSync("tests/workspace/fixture/data/" + name, "utf8"),
   ]),
 );
-const repo = { owner: "example", name: "private", fullName: "example/private" };
+const name = "syntheticworkspacewithalongunbrokenrepositoryname";
+const repo = { owner: "example", name, fullName: "example/" + name };
+const repositories = [
+  { id: 1, owner: "example", name: "empty", fullName: "example/empty" },
+  { ...repo, id: 2 },
+];
 const session = {
   user: { id: "synthetic", name: "QA", email: "qa@example.invalid" },
   session: { id: "test", userId: "synthetic" },
@@ -29,7 +34,7 @@ vi.mock("~/server/github/selected-repo", () => ({
 vi.mock("~/server/github/installation-store", () => ({
   getInstallationConnection: () => ({
     installationId: 1,
-    repositories: [{ ...repo, id: 1 }],
+    repositories,
     connectedAt: "2026-03-01T00:00:00Z",
   }),
 }));
@@ -40,13 +45,13 @@ vi.mock("~/server/github/connect-installation", () => ({
   syncInstallationFromGitHub: () => ({
     ok: true,
     installationId: 1,
-    repositories: [{ ...repo, id: 1 }],
+    repositories,
     action: "updated",
   }),
 }));
 vi.mock("~/server/github/api", () => ({
-  readRepositoryFile: (_id: number, _repo: string, path: string) =>
-    files[path] ?? null,
+  readRepositoryFile: (_id: number, fullName: string, path: string) =>
+    fullName === repo.fullName ? (files[path] ?? null) : null,
   getRepositoryDefaultBranch: () => "main",
   listRepositoryContents: (_id: number, _repo: string, path: string) =>
     path === "data"
@@ -121,12 +126,21 @@ async function verifyDashboard(page: Page) {
   expect(await company.count()).toBe(1);
   const pipeline = page.locator("#dashboard-pipeline");
   await pipeline.getByText("1 pending", { exact: true }).waitFor();
-  expect(
-    await pipeline
-      .getByRole("listitem")
-      .filter({ hasText: "Daybreak QA" })
-      .count(),
-  ).toBe(1);
+  await tracker.getByRole("link", { name: "Test Engineer" }).waitFor();
+  const entry = pipeline
+    .getByRole("listitem")
+    .filter({ hasText: "Daybreak QA" });
+  expect(await entry.count()).toBe(1);
+  expect(await entry.textContent()).toContain("Platform Engineer");
+  for (const element of [
+    entry.locator("span"),
+    page.locator("#dashboard-overview h2"),
+    page.locator("html"),
+  ]) {
+    expect(
+      await element.evaluate((el) => el.scrollWidth - el.clientWidth),
+    ).toBeLessThanOrEqual(0);
+  }
 }
 
 it("rejects a repository outside the synthetic installation", async () => {
@@ -142,26 +156,31 @@ it("rejects a repository outside the synthetic installation", async () => {
   ).rejects.toMatchObject({ code: "FORBIDDEN" });
 });
 
-for (const source of ["local", "github", "github mobile"]) {
+for (const { source, width } of [
+  { source: "local", width: 1440 },
+  { source: "local", width: 320 },
+  { source: "github", width: 1440 },
+  { source: "github", width: 390 },
+  { source: "github", width: 320 },
+]) {
   it(
-    source + " opens and reloads one application and one pending job",
+    source +
+      " " +
+      width +
+      " opens and reloads one application and one pending job",
     async () => {
       const context = await browser.newContext({
         serviceWorkers: "block",
-        ...(source === "github mobile"
-          ? {
-              viewport: { width: 390, height: 844 },
-              isMobile: true,
-              hasTouch: true,
-            }
-          : {}),
+        viewport: { width, height: width === 1440 ? 900 : 844 },
+        isMobile: width < 768,
+        hasTouch: width < 768,
       });
       try {
         const page = await context.newPage();
         page.setDefaultTimeout(7500);
         const errors: string[] = [];
         page.on("pageerror", (error) => errors.push(error.message));
-        const github = source.startsWith("github");
+        const github = source === "github";
         let reads = 0;
         await context.route("**/*", async (route) => {
           const request = route.request();
@@ -238,24 +257,79 @@ for (const source of ["local", "github", "github mobile"]) {
           }, files);
         await page.goto(origin);
         let start = Date.now();
-        if (github)
-          await page.getByRole("link", { name: "Open dashboard" }).click();
-        else {
-          const open = page.getByRole("button", { name: "Open local folder" });
-          await open.click();
+        if (github) {
           await page
-            .getByText("Test access denied.", { exact: false })
+            .getByText("Previewing " + repo.fullName, { exact: true })
+            .waitFor();
+          start = Date.now();
+          await page.getByRole("link", { name: "Open dashboard" }).click();
+        } else {
+          const open = page.getByRole("button", { name: "Open local folder" });
+          await open.press("Enter");
+          await page
+            .getByRole("alert")
+            .filter({ hasText: "Test access denied." })
             .waitFor();
           expect(page.url()).toBe(origin + "/");
           start = Date.now();
           await open.click();
         }
         await verifyDashboard(page);
-        console.log(source, "dashboard ms", Date.now() - start);
+        console.log(source, width, "dashboard ms", Date.now() - start);
         await page.reload();
         await verifyDashboard(page);
+        if (github) {
+          expect(reads).toBeGreaterThan(0);
+          await page
+            .locator("#dashboard-overview")
+            .getByText("Read-only", { exact: true })
+            .waitFor();
+          expect(
+            await page.getByRole("button", { name: "Add URL" }).count(),
+          ).toBe(0);
+          expect(
+            await page
+              .locator("#dashboard-tracker")
+              .getByRole("button", { name: "Applied", exact: true })
+              .count(),
+          ).toBe(0);
+        } else {
+          await page.goto(origin);
+          await page
+            .getByRole("button", { name: "Disconnect", exact: true })
+            .click();
+          const open = page.getByRole("button", { name: "Open local folder" });
+          await open.waitFor();
+          await page.evaluate(() => {
+            window.showDirectoryPicker = async () => {
+              const root = await navigator.storage.getDirectory();
+              const folder = await root.getDirectoryHandle("workspace");
+              const data = await folder.getDirectoryHandle("data");
+              for (const file of ["applications.md", "pipeline.md"]) {
+                const handle = await data.getFileHandle(file);
+                const stream = await handle.createWritable();
+                await stream.write(
+                  file === "applications.md"
+                    ? "# Applications\n"
+                    : "# Pipeline\n\n## Pending\n\n## Processed\n",
+                );
+                await stream.close();
+              }
+              return folder;
+            };
+          });
+          await open.click();
+          await page
+            .getByText("No applications in this repository yet.")
+            .waitFor();
+          await page
+            .getByText("No pending URLs in the pipeline inbox.")
+            .waitFor();
+          expect(
+            await page.getByText("Moonrise QA", { exact: true }).count(),
+          ).toBe(0);
+        }
         expect(errors).toEqual([]);
-        if (github) expect(reads).toBeGreaterThan(0);
       } finally {
         await context.close();
       }
