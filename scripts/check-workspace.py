@@ -6,6 +6,7 @@ from playwright.sync_api import sync_playwright, expect
 
 site = os.getenv("SITE", "http://localhost:3000")
 files = os.getenv("SYNTHETIC_DATA")
+company = os.getenv("SYNTHETIC_COMPANY", "Example1")
 header = """# Applications
 
 | # | Date | Company | Via | Role | Location | Score | Status | PDF | Report | Notes | URL |
@@ -15,7 +16,7 @@ blank = {"applications.md": header, "pipeline.md": "# Pipeline\n\n## Pending\n\n
 sample = dict(blank)
 sample["applications.md"] += "| 1 | 2026-03-01 | Example1 | — | Designer | — | N/A | Applied | ❌ | — | imported | https://example.org/1 |\n"
 if files:
-    sample = {name: (Path(files) / name).read_text() for name in blank}
+    sample = {name: (Path(files) / name).read_text(encoding="utf-8") for name in blank}
 
 def run(browser, options, case):
     ctx = browser.new_context(**options, service_workers="block")
@@ -24,7 +25,7 @@ def run(browser, options, case):
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("request", lambda r: errors.append("private marker in request")
-            if "Example1" in r.url + (r.post_data or "") else None)
+            if company in r.url + (r.post_data or "") else None)
     if case == "mobile":
         page.add_init_script("delete window.showDirectoryPicker; Object.defineProperty(navigator,'clipboard',{value:undefined})")
     else:
@@ -54,7 +55,9 @@ def run(browser, options, case):
         button.click()
         page.wait_for_url("**/dashboard**")
         if case=="sample":
-            expect(page.get_by_text("Example1", exact=True).first).to_be_visible()
+            row = page.locator("#dashboard-tracker").get_by_text(company, exact=True)
+            expect(row).to_have_count(1)
+            expect(row).to_be_visible()
             if "Example2" in sample["applications.md"]:
                 expect(page.get_by_text("Example2", exact=True).first).to_be_visible()
         else:
@@ -84,7 +87,8 @@ def run(browser, options, case):
         assert f"https://github.com/{template}.git" in field.input_value()
         assert link in field.input_value() and "/main/" not in link
         if case=="desktop":
-            assert page.evaluate("navigator.clipboard.readText()")==field.input_value()
+            # Windows exposes CRLF even when the textarea uses LF.
+            assert page.evaluate("navigator.clipboard.readText()").replace("\r\n", "\n") == field.input_value()
         assert page.locator("a[href^='codex:'],a[href*='cursor.com']").count()==0
         assert not page.evaluate("document.documentElement.scrollWidth > innerWidth")
     assert not errors,errors
