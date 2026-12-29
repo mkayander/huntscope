@@ -1,3 +1,17 @@
+## [1.6.2](https://github.com/mkayander/huntscope/compare/v1.6.1...v1.6.2) (2026-12-29)
+
+
+### Bug Fixes
+
+* avoid showing stale inline trackers for external workspace markers ([9db71d0](https://github.com/mkayander/huntscope/commit/9db71d0522ab524415d32ae799329c365ed63856))
+* clarify local restore consent for unattended agent sessions ([0f68e3a](https://github.com/mkayander/huntscope/commit/0f68e3a71db05f917d9a2971698a8ab0af92f8f5))
+* clarify setup prerequisites and cover keyboard clipboard fallback ([14a42ea](https://github.com/mkayander/huntscope/commit/14a42ea6e7ac4e6cd38dd5273f9ddd3b53792867))
+* isolate dashboard data when switching workspaces ([7d23d9b](https://github.com/mkayander/huntscope/commit/7d23d9b47019723e2625261cbbbe212dad0b9e3c))
+* keep the dashboard read-only for local and GitHub workspaces ([1f7caf3](https://github.com/mkayander/huntscope/commit/1f7caf34f4ff6a6541496cebfa51f0534298d831))
+* pin the recoverable workspace installer and verify the guide link ([48f4ae0](https://github.com/mkayander/huntscope/commit/48f4ae0d9278102d56b16ce1258478849c9b469a))
+* restore legacy folders, refresh local changes and honor dashboard source selection ([da3bf60](https://github.com/mkayander/huntscope/commit/da3bf605e80a88e522cca54ba432fb330cb4a5fe))
+* show the selected GitHub preview and keep workspace details readable on mobile ([8765237](https://github.com/mkayander/huntscope/commit/8765237724a9cf47fae8f993b67f79c3bc802a4b))
+
 ## [1.6.1](https://github.com/mkayander/huntscope/compare/v1.6.0...v1.6.1) (2026-12-29)
 
 
