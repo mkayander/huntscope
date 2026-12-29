@@ -167,6 +167,7 @@ export function useLocalRepo(options: UseLocalRepoOptions = {}) {
       void (async () => {
         await clearAllLocalRepoHandles();
         const newSessionId = await saveLaunchedFileHandle(fileHandle);
+        setState({ status: "loading" });
         setSessionId(newSessionId);
         const connected = await refreshLaunchedFile(fileHandle);
 
@@ -233,6 +234,8 @@ export function useLocalRepo(options: UseLocalRepoOptions = {}) {
 
       await clearLaunchedFileHandle();
       const newSessionId = await saveDirectoryHandle(handle);
+      // A new session must never fetch with the previous directory's handle.
+      setState({ status: "loading" });
       setSessionId(newSessionId);
       const connected = await refreshDirectory(handle);
 

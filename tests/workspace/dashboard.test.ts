@@ -412,6 +412,39 @@ for (const { source, width } of [
               await expect.poll(() => heading.textContent()).toBe(label);
             }
           }
+        } else if (width === 390) {
+          // A second checkout can have the same basename as the first one.
+          await page.evaluate(
+            (markdown) => {
+              window.showDirectoryPicker = async () => {
+                const root = await navigator.storage.getDirectory();
+                const other = await root.getDirectoryHandle("other", {
+                  create: true,
+                });
+                const folder = await other.getDirectoryHandle("workspace", {
+                  create: true,
+                });
+                const file = await folder.getFileHandle("applications.md", {
+                  create: true,
+                });
+                const stream = await file.createWritable();
+                await stream.write(markdown);
+                await stream.close();
+                return folder;
+              };
+            },
+            files["data/applications.md"]!.replace("Moonrise QA", "Sunrise QA"),
+          );
+          await page
+            .getByRole("button", { name: "Change folder", exact: true })
+            .click();
+          const tracker = page.locator("#dashboard-tracker");
+          await tracker.getByText("Sunrise QA", { exact: true }).waitFor();
+          expect(
+            await tracker.getByText("Moonrise QA", { exact: true }).count(),
+          ).toBe(0);
+          await page.reload();
+          await tracker.getByText("Sunrise QA", { exact: true }).waitFor();
         } else if (width === 1440) {
           await page.evaluate(async () => {
             const root = await navigator.storage.getDirectory();

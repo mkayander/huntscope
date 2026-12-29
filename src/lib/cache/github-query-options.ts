@@ -19,7 +19,6 @@ const githubQuerySharedOptions = {
   gcTime: GITHUB_CACHE_GC_TIME_MS,
   refetchOnWindowFocus: false,
   refetchOnReconnect: true,
-  placeholderData: <T>(previousData: T | undefined) => previousData,
   retry: (failureCount: number, error: TrpcError) => {
     if (isRateLimitError(error)) {
       return false;
@@ -30,6 +29,7 @@ const githubQuerySharedOptions = {
 };
 
 export const githubListReposQueryOptions = {
+  placeholderData: <T>(previousData: T | undefined) => previousData,
   ...githubQuerySharedOptions,
 };
 

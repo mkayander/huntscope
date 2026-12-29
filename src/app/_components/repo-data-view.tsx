@@ -50,7 +50,12 @@ export function RepoDataView() {
     );
   }
 
-  return <RepoDataContent activeSource={activeSource} />;
+  // Reset the worker result and filters before rendering a different source.
+  const key =
+    activeSource.kind === "local"
+      ? "local:" + activeSource.sessionId
+      : "github:" + activeSource.repo.fullName;
+  return <RepoDataContent key={key} activeSource={activeSource} />;
 }
 
 function RepoDataContent({
