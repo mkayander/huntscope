@@ -4,7 +4,7 @@
 
 ## Keep data across agent sessions
 
-Choose **Copy setup prompt** on the homepage. Paste it into a coding agent with Git, Node 24, npm and authenticated GitHub CLI access. The [pinned setup guide](https://raw.githubusercontent.com/mkayander/career-ops-data-template/0833755d3b826c25afdfd94188673525e906b52c/SETUP.md) covers a new private workspace, a fresh clone, migration from inline storage and the cloud path. If your cloud environment needs a repository first, [create a workspace from the template](https://github.com/mkayander/career-ops-data-template/generate), select **Private**, open the generated checkout and paste the same prompt.
+Choose **Copy setup prompt** on the homepage. Paste it into a coding agent in a POSIX environment (WSL on Windows) with Git, Node 24, npm and authenticated GitHub CLI access. The [pinned setup guide](https://raw.githubusercontent.com/mkayander/career-ops-data-template/84f8ee6dfa5658c2075c04253e5cd5a527b24f7f/SETUP.md) covers a new private workspace, a fresh clone, migration from inline storage and the cloud path. If your cloud environment needs a repository first, [create a workspace from the template](https://github.com/mkayander/career-ops-data-template/generate), select **Private**, open the generated checkout and paste the same prompt.
 
 The [starter template](https://github.com/mkayander/career-ops-data-template) has an independent history. Never fork the public repo for personal data. The installer uses a separate private origin. It checks visibility and asks the agent to obtain your approval for uploads. Review the selected files. Ignored documents and pending branch changes do not automatically follow you between machines. Career Ops handles personalization and job search.
 
