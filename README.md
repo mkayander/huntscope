@@ -1,6 +1,6 @@
 # Huntscope
 
-[Open Huntscope](https://huntscope.vercel.app) to see your existing Career Ops applications, scores and pipeline. Open the **data folder** in desktop Chrome or Edge without signing in. For GitHub, sign in and authorize the GitHub App on the selected repository. GitHub reads pass through the Huntscope server. The integration is read-only.
+[Open Huntscope](https://huntscope.vercel.app) to see your existing Career Ops applications, scores and pipeline. Open the **data folder** in desktop Chrome or Edge without signing in. For GitHub, sign in and authorize the GitHub App on the selected repository. GitHub reads pass through the Huntscope server. Both dashboard sources are read-only. Edit files in Career Ops and refresh the dashboard.
 
 ## Keep data across agent sessions
 
@@ -71,7 +71,7 @@ pnpm vercel:env
 
 On supported browsers (Chrome, Edge), use the folder picker on the landing page to open a local career-ops directory. Install the PWA for better persistence of folder access across sessions.
 
-Huntscope supports full career-ops projects, companion data repositories, root-level legacy trackers, and repository-relative `.career-ops-data` roots. See the [data compatibility guide](./docs/DATA_COMPATIBILITY.md) for supported layouts and local write guarantees.
+Huntscope supports full career-ops projects, companion data repositories, root-level legacy trackers, and repository-relative `.career-ops-data` roots. See the [data compatibility guide](./docs/DATA_COMPATIBILITY.md) for supported layouts and read-only access.
 
 ## Scripts
 

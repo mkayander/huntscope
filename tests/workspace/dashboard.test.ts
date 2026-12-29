@@ -5,6 +5,7 @@ import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
 import { chromium, type Browser, type Page } from "playwright";
 import { beforeAll, expect, it, vi } from "vitest";
 import { DATA_SOURCE_PREFERENCE_KEY } from "~/lib/career-ops/data-source";
+import type { FileSystemHandlePermissionMixin } from "~/lib/local-repo/file-system-types";
 import { appRouter } from "~/server/api/root";
 import { createTRPCContext } from "~/server/api/trpc";
 
@@ -132,6 +133,15 @@ async function verifyDashboard(page: Page) {
   const company = tracker.getByText("Moonrise QA", { exact: true });
   await company.first().waitFor();
   expect(await company.count()).toBe(1);
+  await page
+    .locator("#dashboard-overview")
+    .getByText("Read-only", { exact: true })
+    .waitFor();
+  expect(await page.getByRole("button", { name: "Add URL" }).count()).toBe(0);
+  expect(
+    await tracker.getByRole("button", { name: "Applied", exact: true }).count(),
+  ).toBe(0);
+  await tracker.getByRole("cell", { name: "Applied", exact: true }).waitFor();
   const pipeline = page.locator("#dashboard-pipeline");
   await pipeline.getByText("1 pending", { exact: true }).waitFor();
   await tracker.getByRole("link", { name: "Test Engineer" }).waitFor();
@@ -247,8 +257,25 @@ for (const { source, width } of [
         // Only the picker is synthetic. Chromium persists actual handles in IndexedDB.
         await page.addInitScript(
           ({ data, width }) => {
+            const observeMode = (mode?: string) => {
+              if (mode && mode !== "read")
+                sessionStorage.setItem("unexpected-permission", mode);
+            };
+            const prototype =
+              FileSystemHandle.prototype as unknown as FileSystemHandlePermissionMixin;
+            for (const method of [
+              "queryPermission",
+              "requestPermission",
+            ] as const) {
+              const original = prototype[method];
+              prototype[method] = function (options) {
+                observeMode(options?.mode);
+                return original.call(this, options);
+              };
+            }
             let denied = true;
-            window.showDirectoryPicker = async () => {
+            window.showDirectoryPicker = async (options) => {
+              observeMode(options?.mode);
               if (denied) {
                 denied = false;
                 throw new DOMException(
@@ -318,19 +345,6 @@ for (const { source, width } of [
         await verifyDashboard(page);
         if (github) {
           expect(reads).toBeGreaterThan(0);
-          await page
-            .locator("#dashboard-overview")
-            .getByText("Read-only", { exact: true })
-            .waitFor();
-          expect(
-            await page.getByRole("button", { name: "Add URL" }).count(),
-          ).toBe(0);
-          expect(
-            await page
-              .locator("#dashboard-tracker")
-              .getByRole("button", { name: "Applied", exact: true })
-              .count(),
-          ).toBe(0);
           if (width === 320) {
             await page.goto(origin);
             const open = page.getByRole("button", {
@@ -419,6 +433,11 @@ for (const { source, width } of [
             })
             .waitFor();
         }
+        expect(
+          await page.evaluate(() =>
+            sessionStorage.getItem("unexpected-permission"),
+          ),
+        ).toBeNull();
         expect(errors).toEqual([]);
       } finally {
         installed = true;

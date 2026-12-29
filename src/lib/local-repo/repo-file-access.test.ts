@@ -1,39 +1,32 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { readLocalRepoFile } from "~/lib/local-repo/repo-file-access";
 
-import {
-  assertLocalTextFileUnchanged,
-  type RepoFilePayload,
-} from "~/lib/local-repo/repo-file-access";
-
-function textFile(content: string): RepoFilePayload {
-  return {
-    path: "data/applications.md",
-    encoding: "utf-8",
-    content,
-    mimeType: "text/markdown",
-  };
-}
-
-describe("assertLocalTextFileUnchanged", () => {
-  it("allows a write when the file still matches the loaded content", () => {
-    expect(() =>
-      assertLocalTextFileUnchanged(
-        "loaded content",
-        textFile("loaded content"),
-      ),
-    ).not.toThrow();
-  });
-
-  it("rejects a write when another process changed the file", () => {
-    expect(() =>
-      assertLocalTextFileUnchanged("loaded content", textFile("newer content")),
-    ).toThrow("changed after Huntscope loaded it");
-  });
-
-  it("allows creation only when the expected file is still absent", () => {
-    expect(() => assertLocalTextFileUnchanged(null, null)).not.toThrow();
-    expect(() =>
-      assertLocalTextFileUnchanged(null, textFile("created elsewhere")),
-    ).toThrow("changed after Huntscope loaded it");
+describe("readLocalRepoFile", () => {
+  it.each([
+    ["report.md", "utf-8", "hello"],
+    ["attachment.pdf", "base64", "aGVsbG8="],
+  ])(
+    "opens %s without creating any files or folders",
+    async (name, encoding, content) => {
+      const getFileHandle = vi.fn(async () => ({
+        getFile: async () => new File(["hello"], name),
+      }));
+      const getDirectoryHandle = vi.fn(async () => ({ getFileHandle }));
+      const root = {
+        getDirectoryHandle,
+      } as unknown as FileSystemDirectoryHandle;
+      const file = await readLocalRepoFile(root, "reports/" + name);
+      expect(file).toMatchObject({ encoding, content });
+      expect(getDirectoryHandle).toHaveBeenCalledExactlyOnceWith("reports");
+      expect(getFileHandle).toHaveBeenCalledExactlyOnceWith(name);
+    },
+  );
+  it("does not create missing artifacts", async () => {
+    const getFileHandle = vi
+      .fn()
+      .mockRejectedValue(new DOMException("missing", "NotFoundError"));
+    const root = { getFileHandle } as unknown as FileSystemDirectoryHandle;
+    expect(await readLocalRepoFile(root, "missing.md")).toBeNull();
+    expect(getFileHandle).toHaveBeenCalledExactlyOnceWith("missing.md");
   });
 });

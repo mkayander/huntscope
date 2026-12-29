@@ -1,4 +1,4 @@
-export type DirectoryPermissionMode = "read" | "readwrite";
+export type DirectoryPermissionMode = "read";
 
 export type PermissionDescriptor = {
   mode?: DirectoryPermissionMode;
@@ -26,12 +26,7 @@ export type ShowDirectoryPickerOptions = {
   id?: string;
   mode?: DirectoryPermissionMode;
   startIn?:
-    | "desktop"
-    | "documents"
-    | "downloads"
-    | "music"
-    | "pictures"
-    | "videos";
+    "desktop" | "documents" | "downloads" | "music" | "pictures" | "videos";
 };
 
 export type FileSystemObserverRecord = {
