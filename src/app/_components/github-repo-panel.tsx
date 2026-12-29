@@ -24,6 +24,7 @@ import {
   panelTitleClassName,
 } from "~/app/_components/panel-section";
 import { Button } from "~/components/ui/button";
+import { useCareerOpsDataSource } from "~/hooks/use-career-ops-data-source";
 import { useHasMounted } from "~/hooks/use-has-mounted";
 import { authClient } from "~/lib/auth-client";
 import { cn } from "~/lib/utils";
@@ -32,6 +33,7 @@ import { api } from "~/trpc/react";
 const CONNECTED_PANEL_WIDTH_CLASS = "w-full max-w-sm";
 
 function GitHubRepoConnected() {
+  const { preferSource } = useCareerOpsDataSource();
   const { data: connection, isLoading } = api.github.getConnection.useQuery();
   const { data: preview } = api.github.previewDataFile.useQuery();
   const disconnect = api.github.disconnect.useMutation({
@@ -85,7 +87,11 @@ function GitHubRepoConnected() {
       ) : null}
 
       <div className="flex flex-col gap-3">
-        <OpenDashboardButton className="w-full min-w-0" />
+        <OpenDashboardButton
+          source="GitHub"
+          onNavigate={() => preferSource("github")}
+          className="w-full min-w-0"
+        />
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <GitHubInstallButton
             variant="brandSecondary"

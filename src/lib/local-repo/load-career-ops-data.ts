@@ -103,9 +103,9 @@ async function listDirectoryEntries(
   return entries;
 }
 
-export async function loadCareerOpsFromDirectory(
+export async function resolveLocalLayout(
   directoryHandle: FileSystemDirectoryHandle,
-): Promise<RawCareerOpsRepoData> {
+) {
   const resolved = await resolveCareerOpsLayout({
     readFile: (path) => readTextFile(directoryHandle, path),
     listDirectory: (path) => listDirectoryEntries(directoryHandle, path),
@@ -117,7 +117,14 @@ export async function loadCareerOpsFromDirectory(
     );
   }
 
-  const { applicationsMarkdown, pipelineMarkdown, ...layout } = resolved;
+  return resolved;
+}
+
+export async function loadCareerOpsFromDirectory(
+  directoryHandle: FileSystemDirectoryHandle,
+): Promise<RawCareerOpsRepoData> {
+  const { applicationsMarkdown, pipelineMarkdown, ...layout } =
+    await resolveLocalLayout(directoryHandle);
 
   const [dataDirectory, reportsDirectory, outputDirectory] = await Promise.all([
     listDirectoryEntries(directoryHandle, layout.dataDir),

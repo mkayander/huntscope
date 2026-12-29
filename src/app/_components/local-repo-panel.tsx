@@ -30,7 +30,7 @@ type LocalRepoPanelProps = {
 
 export function LocalRepoPanel({ variant = "landing" }: LocalRepoPanelProps) {
   const hasMounted = useHasMounted();
-  const { localRepo } = useCareerOpsDataSource();
+  const { localRepo, preferSource } = useCareerOpsDataSource();
   const {
     state,
     isRefreshing,
@@ -76,7 +76,11 @@ export function LocalRepoPanel({ variant = "landing" }: LocalRepoPanelProps) {
               sourceLabel="local disk"
             />
             <div className="mx-auto flex w-full max-w-sm flex-col gap-3">
-              <OpenDashboardButton className="w-full min-w-0" />
+              <OpenDashboardButton
+                source="local folder"
+                onNavigate={() => preferSource("local")}
+                className="w-full min-w-0"
+              />
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <Button
                   type="button"
@@ -179,8 +183,9 @@ export function LocalRepoPanel({ variant = "landing" }: LocalRepoPanelProps) {
         ) : (
           <div className="flex flex-col gap-2">
             <p className="text-sm text-white/70">
-              Choose the folder containing data/applications.md or
-              data/pipeline.md. Files stay on this device. No account needed.
+              Choose the folder containing applications.md or pipeline.md,
+              directly or under data/. Files stay on this device. No account
+              needed.
             </p>
 
             {state.status === "permission-required" ? (

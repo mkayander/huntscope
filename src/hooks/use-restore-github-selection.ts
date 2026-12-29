@@ -19,7 +19,6 @@ type UseRestoreGitHubSelectionOptions = {
   selectedRepo: SelectedRepo | null | undefined;
   connection: GitHubConnection | null | undefined;
   preference: CareerOpsDataSourcePreference | null;
-  hasLocalSource: boolean;
   setActiveSource: (source: CareerOpsDataSource) => void;
 };
 
@@ -28,7 +27,6 @@ export function useRestoreGitHubSelection({
   selectedRepo,
   connection,
   preference,
-  hasLocalSource,
   setActiveSource,
 }: UseRestoreGitHubSelectionOptions) {
   const utils = api.useUtils();
@@ -59,20 +57,9 @@ export function useRestoreGitHubSelection({
 
     restoredRepoRef.current = selectedRepo.fullName;
 
-    if (preference === "local" && hasLocalSource) {
-      void utils.github.getRepoData.prefetch(selectedRepo);
-      return;
-    }
-
-    setActiveSource(toGitHubDataSource(selectedRepo));
+    // IndexedDB may still be restoring a folder when the session resolves.
+    if (preference !== "local")
+      setActiveSource(toGitHubDataSource(selectedRepo));
     void utils.github.getRepoData.prefetch(selectedRepo);
-  }, [
-    connection,
-    enabled,
-    hasLocalSource,
-    preference,
-    selectedRepo,
-    setActiveSource,
-    utils,
-  ]);
+  }, [connection, enabled, preference, selectedRepo, setActiveSource, utils]);
 }

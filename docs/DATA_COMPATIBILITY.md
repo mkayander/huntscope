@@ -17,6 +17,9 @@ point to a repository-relative data root. Absolute paths and paths containing a
 `..` segment are rejected. All tracker, report, and output paths are then
 resolved below that data root.
 
+The local folder preview uses the same layout resolution as the dashboard.
+Refresh rereads the full dashboard, including pipeline-only changes.
+
 A directory can also be recognized from known files in `data/`, including
 `scan-history.tsv`, `scan-runs.tsv`, `follow-ups.md`, `blacklist.md`,
 `salary-observations.tsv`, and `assessments.tsv`.

@@ -79,14 +79,17 @@ function useCareerOpsDataSourceState() {
       readDataSourcePreference(),
     );
 
+  const preferSource = useCallback((kind: CareerOpsDataSourcePreference) => {
+    writeDataSourcePreference(kind);
+    setPreference(kind);
+  }, []);
   const preferLocalSource = useCallback(() => {
-    writeDataSourcePreference("local");
-    setPreference("local");
+    preferSource("local");
 
     if (pathname === LANDING_PATH) {
       router.push(DASHBOARD_PATH);
     }
-  }, [pathname, router]);
+  }, [pathname, preferSource, router]);
 
   const localRepo = useLocalRepo({ onConnected: preferLocalSource });
   const connectionQuery = api.github.getConnection.useQuery(undefined, {
@@ -108,20 +111,33 @@ function useCareerOpsDataSourceState() {
     });
   }, [localRepo]);
 
-  const githubSource = useMemo(
-    () =>
-      selectedRepoQuery.data
-        ? toGitHubDataSource(selectedRepoQuery.data)
-        : null,
-    [selectedRepoQuery.data],
-  );
+  const githubSource = useMemo(() => {
+    // A selection cookie may survive a disconnected installation.
+    const selected = selectedRepoQuery.data;
+    if (
+      !isSignedIn ||
+      !selected ||
+      !connectionQuery.data?.repositories.some(
+        (repo) => repo.fullName === selected.fullName,
+      )
+    )
+      return null;
+    return toGitHubDataSource(selected);
+  }, [connectionQuery.data, isSignedIn, selectedRepoQuery.data]);
 
   const activeSource = useMemo((): CareerOpsDataSource | null => {
-    if (preference === "local" && localSource) {
+    if (
+      preference === "local" &&
+      (localSource || localRepo.state.status === "loading")
+    ) {
       return localSource;
     }
 
-    if (preference === "github" && githubSource) {
+    if (
+      preference === "github" &&
+      (githubSource ||
+        (isSignedIn && (connectionQuery.isLoading || connectionQuery.data)))
+    ) {
       return githubSource;
     }
 
@@ -134,19 +150,28 @@ function useCareerOpsDataSourceState() {
     }
 
     return null;
-  }, [githubSource, localSource, preference]);
+  }, [
+    connectionQuery.data,
+    connectionQuery.isLoading,
+    githubSource,
+    isSignedIn,
+    localRepo.state.status,
+    localSource,
+    preference,
+  ]);
 
-  const setActiveSource = useCallback((source: CareerOpsDataSource) => {
-    writeDataSourcePreference(source.kind);
-    setPreference(source.kind);
-  }, []);
+  const setActiveSource = useCallback(
+    (source: CareerOpsDataSource) => {
+      preferSource(source.kind);
+    },
+    [preferSource],
+  );
 
   useRestoreGitHubSelection({
     enabled: isSignedIn,
     selectedRepo: selectedRepoQuery.data,
     connection: connectionQuery.data ?? undefined,
     preference,
-    hasLocalSource: localSource != null,
     setActiveSource,
   });
 
@@ -162,6 +187,7 @@ function useCareerOpsDataSourceState() {
     githubSource,
     activeSource,
     setActiveSource,
+    preferSource,
     localDataQuery,
     hasLocalSource: localSource != null,
     hasGitHubSource: githubSource != null,
