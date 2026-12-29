@@ -1,3 +1,10 @@
+## [1.6.1](https://github.com/mkayander/huntscope/compare/v1.6.0...v1.6.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* guide private cloud workspaces through the dedicated Career Ops template ([#64](https://github.com/mkayander/huntscope/issues/64)) ([f7e9faf](https://github.com/mkayander/huntscope/commit/f7e9faf372e1523c4b21670a6748dc7f75834abe))
+
 # [1.6.0](https://github.com/mkayander/huntscope/compare/v1.5.0...v1.6.0) (2026-12-22)
 
 
