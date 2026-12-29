@@ -142,17 +142,26 @@ it("rejects a repository outside the synthetic installation", async () => {
   ).rejects.toMatchObject({ code: "FORBIDDEN" });
 });
 
-for (const source of ["local", "github"]) {
+for (const source of ["local", "github", "github mobile"]) {
   it(
     source + " opens and reloads one application and one pending job",
     async () => {
-      const context = await browser.newContext({ serviceWorkers: "block" });
+      const context = await browser.newContext({
+        serviceWorkers: "block",
+        ...(source === "github mobile"
+          ? {
+              viewport: { width: 390, height: 844 },
+              isMobile: true,
+              hasTouch: true,
+            }
+          : {}),
+      });
       try {
         const page = await context.newPage();
         page.setDefaultTimeout(7500);
         const errors: string[] = [];
         page.on("pageerror", (error) => errors.push(error.message));
-        const github = source === "github";
+        const github = source.startsWith("github");
         let reads = 0;
         await context.route("**/*", async (route) => {
           const request = route.request();

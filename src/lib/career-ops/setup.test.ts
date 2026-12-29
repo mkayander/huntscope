@@ -9,7 +9,7 @@ import {
 it("pins the public installer and encodes the same public prompt once", () => {
   expect(templateRevision).toMatch(/^[a-f0-9]{40}$/);
   expect(setupGuide).toBe(
-    "https://raw.githubusercontent.com/mkayander/huntscope/" +
+    "https://raw.githubusercontent.com/mkayander/career-ops-data-template/" +
       templateRevision +
       "/SETUP.md",
   );
