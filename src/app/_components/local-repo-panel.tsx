@@ -30,7 +30,7 @@ type LocalRepoPanelProps = {
 
 export function LocalRepoPanel({ variant = "landing" }: LocalRepoPanelProps) {
   const hasMounted = useHasMounted();
-  const { localRepo } = useCareerOpsDataSource();
+  const { localRepo, preferSource } = useCareerOpsDataSource();
   const {
     state,
     isRefreshing,
@@ -51,7 +51,7 @@ export function LocalRepoPanel({ variant = "landing" }: LocalRepoPanelProps) {
       <PanelSection variant={variant}>
         <div className="flex flex-col gap-2">
           <h2 className={titleClassName}>Local Career Ops folder</h2>
-          <p className="font-mono text-sm text-white/80">
+          <p className="font-mono text-sm wrap-anywhere text-white/80">
             {state.preview.directoryName}
           </p>
           <p className="text-xs text-white/50">
@@ -76,7 +76,11 @@ export function LocalRepoPanel({ variant = "landing" }: LocalRepoPanelProps) {
               sourceLabel="local disk"
             />
             <div className="mx-auto flex w-full max-w-sm flex-col gap-3">
-              <OpenDashboardButton className="w-full min-w-0" />
+              <OpenDashboardButton
+                source="local folder"
+                onNavigate={() => preferSource("local")}
+                className="w-full min-w-0"
+              />
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <Button
                   type="button"
@@ -114,8 +118,8 @@ export function LocalRepoPanel({ variant = "landing" }: LocalRepoPanelProps) {
           </>
         ) : (
           <p className="text-sm text-white/60">
-            Reading `data/applications.md`, `data/pipeline.md`, and `reports/`
-            from your career-ops project root. No GitHub sign-in is required.
+            Reading your Career Ops workspace on this device. No GitHub sign-in
+            is required.
           </p>
         )}
 
@@ -179,19 +183,20 @@ export function LocalRepoPanel({ variant = "landing" }: LocalRepoPanelProps) {
         ) : (
           <div className="flex flex-col gap-2">
             <p className="text-sm text-white/70">
-              Choose the folder containing data/applications.md or
-              data/pipeline.md. Files stay on this device. No account needed.
+              Choose the folder containing applications.md or pipeline.md,
+              directly or under data/. Files stay on this device. No account
+              needed.
             </p>
 
             {state.status === "permission-required" ? (
-              <p className="text-sm text-amber-200">
+              <p role="status" className="text-sm wrap-anywhere text-amber-200">
                 Permission is required to read {state.directoryName} again.
-                Click open folder to re-authorize.
+                Choose Open local folder to re-authorize.
               </p>
             ) : null}
 
             {state.status === "error" ? (
-              <p className="text-sm text-red-200">
+              <p role="alert" className="text-sm wrap-anywhere text-red-200">
                 {state.message} Choose the data folder or try another source.
               </p>
             ) : null}

@@ -25,7 +25,8 @@ export async function resolveSelectedRepoForUser(
   const connection = await getInstallationConnection(userId);
 
   if (!connection) {
-    return saved;
+    // Keep the cookie for reconnection, but do not prefetch a disconnected repo.
+    return null;
   }
 
   const isAccessible = connection.repositories.some(

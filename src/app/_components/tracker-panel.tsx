@@ -16,12 +16,7 @@ import { DASHBOARD_SECTION_IDS } from "~/lib/dashboard/sections";
 import type { CareerOpsDataSource } from "~/lib/career-ops/data-source";
 import { cn } from "~/lib/utils";
 import { groupApplicationsByStatus } from "~/lib/career-ops/analytics";
-import {
-  countApplicationsByStatus,
-  getBoardColumnOrder,
-  sortStatuses,
-} from "~/lib/career-ops/status-meta";
-import { updateApplicationStatusInMarkdown } from "~/lib/career-ops/serialize-applications";
+import { getBoardColumnOrder } from "~/lib/career-ops/status-meta";
 import {
   getTrackerSortLabel,
   queryTrackerApplications,
@@ -29,7 +24,6 @@ import {
   type TrackerTableQuery,
 } from "~/lib/career-ops/tracker-table";
 import type { ApplicationEntry, RepoDataFile } from "~/lib/career-ops/types";
-import { useLocalRepoMutations } from "~/hooks/use-local-repo-mutations";
 import {
   getReportSourceUrlForApplication,
   useReportSourceUrlMap,
@@ -41,7 +35,6 @@ type TrackerPanelProps = {
   dataSource: CareerOpsDataSource;
   defaultBranch: string | null;
   applications: ApplicationEntry[];
-  applicationsMarkdown: string | null;
   totalApplications: number;
   reportFiles: RepoDataFile[];
   outputFiles: RepoDataFile[];
@@ -51,13 +44,10 @@ export function TrackerPanel({
   dataSource,
   defaultBranch,
   applications,
-  applicationsMarkdown,
   totalApplications,
   reportFiles,
   outputFiles,
 }: TrackerPanelProps) {
-  const { canWrite, isSaving, writeApplicationsMarkdown } =
-    useLocalRepoMutations();
   const [view, setView] = useState<TrackerView>("table");
   const [tableQuery, setTableQuery] = useState<TrackerTableQuery>(() =>
     createDefaultTrackerQuery(),
@@ -89,25 +79,6 @@ export function TrackerPanel({
 
     return getBoardColumnOrder(statusCounts);
   }, [groupedApplications]);
-
-  const statusOptions = useMemo(
-    () => sortStatuses(countApplicationsByStatus(applications)),
-    [applications],
-  );
-
-  const handleStatusChange = async (applicationNum: number, status: string) => {
-    if (applicationsMarkdown === null) {
-      throw new Error("The applications file is not available.");
-    }
-
-    await writeApplicationsMarkdown(
-      updateApplicationStatusInMarkdown(
-        applicationsMarkdown,
-        applicationNum,
-        status,
-      ),
-    );
-  };
 
   const handleSort = (column: TrackerSortColumn) => {
     setTableQuery((current) => {
@@ -186,13 +157,7 @@ export function TrackerPanel({
             reportFiles={reportFiles}
             reportSourceUrlByPath={reportSourceUrlByPath}
             tableQuery={tableQuery}
-            statusOptions={statusOptions}
-            canEditStatus={canWrite}
-            isSavingStatus={isSaving}
             onSort={handleSort}
-            onStatusChange={(applicationNum, status) => {
-              void handleStatusChange(applicationNum, status);
-            }}
           />
         ) : (
           <TrackerBoard

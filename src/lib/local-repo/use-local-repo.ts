@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
 
 import { useHasMounted } from "~/hooks/use-has-mounted";
@@ -41,6 +42,12 @@ type UseLocalRepoOptions = {
 
 export function useLocalRepo(options: UseLocalRepoOptions = {}) {
   const { onConnected } = options;
+  const queryClient = useQueryClient();
+  const refreshData = useCallback(() => {
+    // The preview and full dashboard have separate caches. Refresh both on
+    // user requests and observed disk changes, even for pipeline-only edits.
+    void queryClient.invalidateQueries({ queryKey: ["local-career-ops"] });
+  }, [queryClient]);
   const hasMounted = useHasMounted();
   const [state, setState] = useState<LocalRepoState>({ status: "loading" });
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -160,6 +167,7 @@ export function useLocalRepo(options: UseLocalRepoOptions = {}) {
       void (async () => {
         await clearAllLocalRepoHandles();
         const newSessionId = await saveLaunchedFileHandle(fileHandle);
+        setState({ status: "loading" });
         setSessionId(newSessionId);
         const connected = await refreshLaunchedFile(fileHandle);
 
@@ -188,7 +196,9 @@ export function useLocalRepo(options: UseLocalRepoOptions = {}) {
       }
 
       refreshTimeout = setTimeout(() => {
-        void refreshDirectory(directoryHandle);
+        void refreshDirectory(directoryHandle).then((ok) => {
+          if (ok) refreshData();
+        });
       }, 500);
     });
 
@@ -201,7 +211,7 @@ export function useLocalRepo(options: UseLocalRepoOptions = {}) {
 
       stopWatching();
     };
-  }, [directoryHandle, refreshDirectory, state]);
+  }, [directoryHandle, refreshDirectory, refreshData, state]);
 
   const pickDirectory = useCallback(async () => {
     if (!supportsDirectoryPicker()) {
@@ -224,6 +234,8 @@ export function useLocalRepo(options: UseLocalRepoOptions = {}) {
 
       await clearLaunchedFileHandle();
       const newSessionId = await saveDirectoryHandle(handle);
+      // A new session must never fetch with the previous directory's handle.
+      setState({ status: "loading" });
       setSessionId(newSessionId);
       const connected = await refreshDirectory(handle);
 
@@ -245,7 +257,7 @@ export function useLocalRepo(options: UseLocalRepoOptions = {}) {
 
   const reconnect = useCallback(async () => {
     if (launchedFileHandle) {
-      await refreshLaunchedFile(launchedFileHandle);
+      if (await refreshLaunchedFile(launchedFileHandle)) refreshData();
       return;
     }
 
@@ -256,8 +268,9 @@ export function useLocalRepo(options: UseLocalRepoOptions = {}) {
       return;
     }
 
-    await refreshDirectory(handle);
+    if (await refreshDirectory(handle)) refreshData();
   }, [
+    refreshData,
     directoryHandle,
     launchedFileHandle,
     refreshDirectory,

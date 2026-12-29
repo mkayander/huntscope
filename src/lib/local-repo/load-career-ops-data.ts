@@ -103,9 +103,9 @@ async function listDirectoryEntries(
   return entries;
 }
 
-export async function loadCareerOpsFromDirectory(
+export async function resolveLocalLayout(
   directoryHandle: FileSystemDirectoryHandle,
-): Promise<RawCareerOpsRepoData> {
+) {
   const resolved = await resolveCareerOpsLayout({
     readFile: (path) => readTextFile(directoryHandle, path),
     listDirectory: (path) => listDirectoryEntries(directoryHandle, path),
@@ -113,11 +113,18 @@ export async function loadCareerOpsFromDirectory(
 
   if (!resolved) {
     throw new Error(
-      "This folder does not look like a career-ops project or companion repo. Expected files such as data/applications.md or data/pipeline.md.",
+      "Open the Career Ops data folder containing applications.md or pipeline.md, or its parent workspace. If .career-ops-data points outside this folder, open the destination directly.",
     );
   }
 
-  const { applicationsMarkdown, pipelineMarkdown, ...layout } = resolved;
+  return resolved;
+}
+
+export async function loadCareerOpsFromDirectory(
+  directoryHandle: FileSystemDirectoryHandle,
+): Promise<RawCareerOpsRepoData> {
+  const { applicationsMarkdown, pipelineMarkdown, ...layout } =
+    await resolveLocalLayout(directoryHandle);
 
   const [dataDirectory, reportsDirectory, outputDirectory] = await Promise.all([
     listDirectoryEntries(directoryHandle, layout.dataDir),

@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 
 import { Button } from "~/components/ui/button";
@@ -6,10 +8,16 @@ import { DASHBOARD_PATH } from "~/lib/routes";
 import { cn } from "~/lib/utils";
 
 type OpenDashboardButtonProps = {
+  source?: "GitHub" | "local folder";
+  onNavigate?: () => void;
   className?: string;
 };
 
-export function OpenDashboardButton({ className }: OpenDashboardButtonProps) {
+export function OpenDashboardButton({
+  source,
+  onNavigate,
+  className,
+}: OpenDashboardButtonProps) {
   return (
     <Button
       asChild
@@ -17,7 +25,13 @@ export function OpenDashboardButton({ className }: OpenDashboardButtonProps) {
       size="cta"
       className={cn(LANDING_CTA_BUTTON_CLASS, className)}
     >
-      <Link href={DASHBOARD_PATH}>Open dashboard</Link>
+      <Link
+        href={DASHBOARD_PATH}
+        aria-label={source ? "Open dashboard from " + source : undefined}
+        onNavigate={onNavigate}
+      >
+        Open dashboard
+      </Link>
     </Button>
   );
 }

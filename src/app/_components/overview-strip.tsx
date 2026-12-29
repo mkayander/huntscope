@@ -29,7 +29,6 @@ type OverviewStripProps = {
   analytics: ApplicationAnalytics;
   pipeline: PipelineSummary | null;
   reportsCount: number;
-  canEditLocally: boolean;
   hasAnalyticsSection: boolean;
   hasPipelineSection: boolean;
   dashboardFilters: DashboardFilters;
@@ -42,7 +41,6 @@ export function OverviewStrip({
   analytics,
   pipeline,
   reportsCount,
-  canEditLocally,
   hasAnalyticsSection,
   hasPipelineSection,
   dashboardFilters,
@@ -73,22 +71,17 @@ export function OverviewStrip({
     <GlowPanel accent={DASHBOARD_SECTION_IDS.overview}>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h2 className="text-2xl font-semibold text-white">{repoFullName}</h2>
+          <h2 className="text-2xl font-semibold wrap-anywhere text-white">
+            {repoFullName}
+          </h2>
           <p className="mt-1 text-sm text-white/60">
             Command-center snapshot — counts, funnel, and recent activity from
             your repo. Use the Filters button or {getSearchShortcutLabel()} to
             scope the dashboard.
           </p>
         </div>
-        <span
-          className={cn(
-            "inline-flex shrink-0 items-center self-start rounded-full px-2.5 py-1 text-xs font-medium tracking-wide uppercase",
-            canEditLocally
-              ? "bg-emerald-500/15 text-emerald-200 ring-1 ring-emerald-400/30"
-              : "bg-white/5 text-white/45 ring-1 ring-white/10",
-          )}
-        >
-          {canEditLocally ? "Local editing" : "Read-only"}
+        <span className="inline-flex shrink-0 items-center self-start rounded-full bg-white/5 px-2.5 py-1 text-xs font-medium tracking-wide text-white/75 uppercase ring-1 ring-white/10">
+          Read-only
         </span>
       </div>
 

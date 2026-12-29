@@ -93,9 +93,9 @@ export function WorkspaceSetup() {
           className="my-4 block h-44 w-full rounded-lg border border-white/20 bg-black/40 p-3 font-mono text-xs leading-5 text-white"
         />
         <p>
-          Use Git, Node 24, npm and authenticated GitHub CLI in a trusted
-          environment. For an existing private workspace, open its checkout and
-          paste the same prompt to restore it.
+          Use Git, Node 24, npm and authenticated GitHub CLI in a trusted POSIX
+          environment (WSL on Windows). For an existing private workspace, open
+          its checkout and paste the same prompt to restore it.
         </p>
         <a
           href={setupGuide}

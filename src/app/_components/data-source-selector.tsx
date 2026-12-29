@@ -21,7 +21,8 @@ export function DataSourceSelector() {
     hasGitHubSource,
   } = useCareerOpsDataSource();
 
-  const showSourceSwitcher = hasLocalSource && hasGitHubSource;
+  const showSourceSwitcher =
+    hasLocalSource && (hasGitHubSource || !activeSource);
 
   return (
     <div className="flex w-full max-w-screen-2xl flex-col gap-4">
@@ -43,10 +44,12 @@ export function DataSourceSelector() {
             {localSource ? (
               <Button
                 type="button"
+                aria-pressed={activeSource?.kind === "local"}
                 variant={
                   activeSource?.kind === "local" ? "brandSecondary" : "outline"
                 }
                 size="pill"
+                className="max-w-full py-2 wrap-anywhere whitespace-normal"
                 onClick={() => {
                   setActiveSource(localSource);
                 }}
@@ -57,10 +60,12 @@ export function DataSourceSelector() {
             {githubSource ? (
               <Button
                 type="button"
+                aria-pressed={activeSource?.kind === "github"}
                 variant={
                   activeSource?.kind === "github" ? "brandSecondary" : "outline"
                 }
                 size="pill"
+                className="max-w-full py-2 wrap-anywhere whitespace-normal"
                 onClick={() => {
                   setActiveSource(githubSource);
                 }}
@@ -72,7 +77,7 @@ export function DataSourceSelector() {
           {activeSource ? (
             <p className="text-sm text-white/70">
               Viewing{" "}
-              <span className="font-medium text-white">
+              <span className="font-medium wrap-anywhere text-white">
                 {getDataSourceLabel(activeSource)}
               </span>
             </p>

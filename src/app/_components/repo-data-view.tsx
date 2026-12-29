@@ -50,7 +50,12 @@ export function RepoDataView() {
     );
   }
 
-  return <RepoDataContent activeSource={activeSource} />;
+  // Reset the worker result and filters before rendering a different source.
+  const key =
+    activeSource.kind === "local"
+      ? "local:" + activeSource.sessionId
+      : "github:" + activeSource.repo.fullName;
+  return <RepoDataContent key={key} activeSource={activeSource} />;
 }
 
 function RepoDataContent({
@@ -123,10 +128,6 @@ function RepoDataContent({
   }
 
   const sourceLabel = getDataSourceLabel(activeSource);
-  const canEditLocally =
-    activeSource.kind === "local" &&
-    activeSource.directoryHandle != null &&
-    activeSource.fileHandle == null;
   const showAnalytics = hasAnalyticsChartData(
     filteredApplications,
     filteredAnalytics.statusCounts,
@@ -144,7 +145,6 @@ function RepoDataContent({
           analytics={filteredAnalytics}
           pipeline={parsed.pipeline}
           reportsCount={raw.reportsCount}
-          canEditLocally={canEditLocally}
           hasAnalyticsSection={showAnalytics}
           hasPipelineSection={parsed.pipeline != null}
           dashboardFilters={dashboardFilters}
@@ -218,10 +218,7 @@ function RepoDataContent({
           label="Pipeline"
           order={50}
         >
-          <PipelinePanel
-            pipeline={parsed.pipeline}
-            pipelineMarkdown={raw.pipelineMarkdown}
-          />
+          <PipelinePanel pipeline={parsed.pipeline} />
         </DashboardSection>
       ) : null}
 
@@ -234,7 +231,6 @@ function RepoDataContent({
           dataSource={activeSource}
           defaultBranch={raw.defaultBranch}
           applications={filteredApplications}
-          applicationsMarkdown={raw.applicationsMarkdown}
           totalApplications={parsed.applications.length}
           reportFiles={raw.reportFiles}
           outputFiles={raw.outputFiles}

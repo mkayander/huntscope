@@ -66,12 +66,16 @@ workers disabled and external HTTP requests blocked. Both read the same
 synthetic Markdown under `tests/workspace/fixture/data`.
 
 - **Local folder** simulates denied access, retries with a temporary Chromium
-  directory and restores the saved directory handle after reload.
+  directory and restores the saved directory handle after reload. It covers
+  standard, root-level and marker-based layouts, external edits, refresh and
+  reconnecting to an empty folder.
 - **GitHub** sends the browser's tRPC requests through the real router in the
   test process. Session, installation storage, selection cookie and GitHub API
   calls are simulated. A separate check expects `FORBIDDEN` for another repo.
 - **Dashboard** must show one Moonrise QA application and one pending Daybreak
-  QA item before and after reload for each source.
+  QA item before and after reload for each source at 1440 × 900, 390 × 844 and
+  320 × 844. With both sources connected, keyboard navigation must respect the
+  chosen card and preserve the source on reload.
 
 Report the commit, test result and the two `dashboard ms` measurements as
 mocked browser evidence. Timing starts at the successful open action and ends

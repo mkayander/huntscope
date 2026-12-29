@@ -11,7 +11,6 @@ import {
   TrackerSortableHeader,
   TrackerStaticHeader,
 } from "~/app/_components/tracker-table-toolbar";
-import { TrackerStatusSelect } from "~/app/_components/tracker-status-select";
 import { ApplicationDate } from "~/components/application-date";
 import type { CareerOpsDataSource } from "~/lib/career-ops/data-source";
 import { shouldShowViaColumn } from "~/lib/career-ops/parse-applications";
@@ -39,11 +38,7 @@ type TrackerVirtualTableProps = {
   reportFiles: RepoDataFile[];
   reportSourceUrlByPath: ReadonlyMap<string, string | null>;
   tableQuery: TrackerTableQuery;
-  statusOptions: string[];
-  canEditStatus: boolean;
-  isSavingStatus: boolean;
   onSort: (column: TrackerSortColumn) => void;
-  onStatusChange: (applicationNum: number, status: string) => void;
 };
 
 export function TrackerVirtualTable({
@@ -53,11 +48,7 @@ export function TrackerVirtualTable({
   reportFiles,
   reportSourceUrlByPath,
   tableQuery,
-  statusOptions,
-  canEditStatus,
-  isSavingStatus,
   onSort,
-  onStatusChange,
 }: TrackerVirtualTableProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -225,18 +216,9 @@ export function TrackerVirtualTable({
                     <ScoreBadge score={entry.score} />
                   </div>
                   <div className="flex items-center px-2 py-2" role="cell">
-                    {canEditStatus ? (
-                      <TrackerStatusSelect
-                        value={entry.status}
-                        options={statusOptions}
-                        disabled={isSavingStatus}
-                        onChange={(status) => onStatusChange(entry.num, status)}
-                      />
-                    ) : (
-                      <span className="truncate" title={entry.status}>
-                        {entry.status}
-                      </span>
-                    )}
+                    <span className="truncate" title={entry.status}>
+                      {entry.status}
+                    </span>
                   </div>
                   <div className="flex items-center px-2 py-2" role="cell">
                     <ApplicationReportButton

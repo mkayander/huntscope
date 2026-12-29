@@ -24,6 +24,7 @@ import {
   panelTitleClassName,
 } from "~/app/_components/panel-section";
 import { Button } from "~/components/ui/button";
+import { useCareerOpsDataSource } from "~/hooks/use-career-ops-data-source";
 import { useHasMounted } from "~/hooks/use-has-mounted";
 import { authClient } from "~/lib/auth-client";
 import { cn } from "~/lib/utils";
@@ -32,6 +33,7 @@ import { api } from "~/trpc/react";
 const CONNECTED_PANEL_WIDTH_CLASS = "w-full max-w-sm";
 
 function GitHubRepoConnected() {
+  const { preferSource } = useCareerOpsDataSource();
   const { data: connection, isLoading } = api.github.getConnection.useQuery();
   const { data: preview } = api.github.previewDataFile.useQuery();
   const disconnect = api.github.disconnect.useMutation({
@@ -44,8 +46,6 @@ function GitHubRepoConnected() {
     return <PanelDescriptionSkeleton centered />;
   }
 
-  const primaryRepository = connection.repositories[0];
-
   return (
     <div
       className={cn(
@@ -53,24 +53,23 @@ function GitHubRepoConnected() {
         CONNECTED_PANEL_WIDTH_CLASS,
       )}
     >
-      {connection.repositories.length > 1 ? (
-        <p className="text-center text-sm text-amber-200">
-          Multiple repositories were selected during install. Huntscope
-          currently reads from{" "}
-          {primaryRepository?.fullName ?? "the first repository"}.
+      {connection.repositories.length > 1 && preview ? (
+        <p className="text-center text-sm wrap-anywhere text-amber-200">
+          Previewing {preview.repositoryFullName}
         </p>
       ) : null}
 
       <div className="flex flex-col gap-1 text-center">
         <p className="text-xs text-white/50">
-          Connected repository
-          {connection.repositories.length === 1 ? "" : "ies"}
+          {connection.repositories.length === 1
+            ? "Connected repository"
+            : "Connected repositories"}
         </p>
         <ul className="space-y-1">
           {connection.repositories.map((repository) => (
             <li
               key={repository.id}
-              className="truncate font-mono text-sm text-white/90"
+              className="font-mono text-sm wrap-anywhere text-white/90"
             >
               {repository.fullName}
             </li>
@@ -88,7 +87,11 @@ function GitHubRepoConnected() {
       ) : null}
 
       <div className="flex flex-col gap-3">
-        <OpenDashboardButton className="w-full min-w-0" />
+        <OpenDashboardButton
+          source="GitHub"
+          onNavigate={() => preferSource("github")}
+          className="w-full min-w-0"
+        />
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <GitHubInstallButton
             variant="brandSecondary"
