@@ -56,6 +56,8 @@ export function parseDataRootMarker(content: string): string {
   if (
     !normalized ||
     normalized.startsWith("/") ||
+    normalized.includes("\\") ||
+    /^[a-z]:/i.test(normalized) ||
     hasParentTraversalSegment(normalized)
   ) {
     return "";
@@ -136,9 +138,14 @@ async function findExistingFile(
 
 async function resolveDataRoot(
   readFile: (path: string) => Promise<string | null>,
-): Promise<string> {
+): Promise<string | null> {
   const markerContent = await readFile(CAREER_OPS_DATA_ROOT_MARKER);
-  return markerContent ? parseDataRootMarker(markerContent) : "";
+  if (!markerContent?.trim()) return "";
+  const firstLine = markerContent.trim().split("\n")[0]?.trim();
+  if (firstLine === "." || firstLine === "./") return "";
+  // An external root often points from the tooling checkout to its parent.
+  // Never substitute stale inline trackers for an inaccessible workspace.
+  return parseDataRootMarker(markerContent) || null;
 }
 
 export async function repositoryHasCareerOpsLayout(
@@ -146,6 +153,7 @@ export async function repositoryHasCareerOpsLayout(
 ): Promise<boolean> {
   const dataRoot = await resolveDataRoot(reader.readFile);
 
+  if (dataRoot === null) return false;
   for (const candidate of APPLICATIONS_CANDIDATE_PATHS) {
     const content = await reader.readFile(prefixDataRoot(dataRoot, candidate));
 
@@ -178,6 +186,7 @@ export async function resolveCareerOpsLayout(
 ): Promise<ResolvedCareerOpsLayout | null> {
   const dataRoot = await resolveDataRoot(reader.readFile);
 
+  if (dataRoot === null) return null;
   const [applicationsFile, pipelineFile] = await Promise.all([
     findExistingFile(reader.readFile, dataRoot, APPLICATIONS_CANDIDATE_PATHS),
     findExistingFile(reader.readFile, dataRoot, PIPELINE_CANDIDATE_PATHS),

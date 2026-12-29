@@ -113,7 +113,7 @@ export async function resolveLocalLayout(
 
   if (!resolved) {
     throw new Error(
-      "This folder does not look like a career-ops project or companion repo. Expected files such as data/applications.md or data/pipeline.md.",
+      "Open the Career Ops data folder containing applications.md or pipeline.md, or its parent workspace. If .career-ops-data points outside this folder, open the destination directly.",
     );
   }
 

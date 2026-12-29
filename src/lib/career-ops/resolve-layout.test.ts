@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   deriveDataDirFromTrackerPath,
   parseDataRootMarker,
+  repositoryHasCareerOpsLayout,
   resolveCareerOpsLayout,
   resolveDataDir,
 } from "~/lib/career-ops/resolve-layout";
@@ -172,3 +173,17 @@ describe("resolveCareerOpsLayout", () => {
     expect(layout).toBeNull();
   });
 });
+
+it.each(["..", "../outside", "/absolute", "C:\\outside", "..\\outside"])(
+  "does not read stale inline data for an inaccessible marker %s",
+  async (marker) => {
+    const reader = {
+      readFile: async (path: string) => {
+        expect(path).toBe(".career-ops-data");
+        return marker;
+      },
+    };
+    expect(await repositoryHasCareerOpsLayout(reader)).toBe(false);
+    expect(await resolveCareerOpsLayout(reader)).toBeNull();
+  },
+);
